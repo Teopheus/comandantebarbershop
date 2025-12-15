@@ -137,9 +137,9 @@
         /* TABELA PREMIUM */
         .table-wrapper { 
             background: var(--bg-card); border-radius: 16px; padding: 5px; 
-            border: 1px solid rgba(255,255,255,0.05); overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05); overflow: hidden; overflow-x: auto;
         }
-        table { width: 100%; border-collapse: collapse; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; }
         th { text-align: left; padding: 20px; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.05); }
         td { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.9rem; color: var(--text-main); }
         tr:last-child td { border-bottom: none; }
@@ -171,7 +171,7 @@
         .f-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
         .f-select { 
             background: var(--bg-dark); border: 1px solid rgba(255,255,255,0.1); 
-            color: var(--highlight); padding: 12px; border-radius: 8px; cursor: pointer; 
+            color: var(--highlight); padding: 12px; border-radius: 8px; cursor: pointer; outline: none;
         }
 
         /* GRÁFICOS */
@@ -211,7 +211,7 @@
         @media (max-width: 1024px) {
             .chart-grid { grid-template-columns: 1fr; height: auto; }
             .chart-body { height: 300px; }
-            aside { display: none; } /* Mobile Menu would be needed here for full mobile support */
+            aside { display: none; } /* Em produção, adicione menu hambúrguer */
             main { padding: 20px; }
         }
     </style>
@@ -449,7 +449,7 @@
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // CONFIGURAÇÃO FIREBASE (A MESMA)
+        // FIREBASE CONFIG (INSIRA A SUA AQUI)
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -576,7 +576,7 @@
                 const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
                 c.innerHTML += `
                     <div class="team-card">
-                        <div class="team-opts">
+                        <div class="team-actions">
                             <i class="fas fa-pen opt-btn" onclick="window.openBarberModal('${b.id}')"></i>
                             <i class="fas fa-times opt-btn" style="color:var(--danger)" onclick="window.delBarber('${b.id}')"></i>
                         </div>
@@ -671,7 +671,10 @@
             if(chartBar) chartBar.destroy();
             chartBar = new Chart(ctxBar, {
                 type: 'bar',
-                data: { labels: Object.keys(bData), datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#27ae60', borderRadius: 6 }] },
+                data: {
+                    labels: Object.keys(bData),
+                    datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#2ecc71', borderRadius: 6 }]
+                },
                 options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:'#333'}}, x:{grid:{display:false}}} }
             });
 
@@ -726,13 +729,13 @@
             
             document.getElementById('newPro').value = app.pro;
             document.getElementById('newDate').value = app.date;
-            document.getElementById('timeStart').value = app.time;
+            document.getElementById('timeStart').value = app.time; 
             
             if(!isBlock) {
-                document.getElementById('newClient').value = app.clientName;
-                document.getElementById('newPhone').value = app.clientPhone;
-                document.getElementById('newService').value = app.service;
-                document.getElementById('newPrice').value = app.price.replace('R$ ','');
+                document.getElementById('newClient').value = app.clientName || '';
+                document.getElementById('newPhone').value = app.clientPhone || '';
+                document.getElementById('newService').value = app.service || 'Corte';
+                document.getElementById('newPrice').value = (app.price || '').replace('R$ ', '');
             }
         };
 
@@ -763,7 +766,7 @@
 
             if (type === 'bloqueio') {
                 const fullDay = document.getElementById('fullDayCheck').checked;
-                let startH = 9, endH = 20;
+                let startH = 9, endH = 20; // ATÉ 19H
                 if (!fullDay) {
                     const tStart = document.getElementById('timeStart').value;
                     const tEnd = document.getElementById('timeEnd').value;
