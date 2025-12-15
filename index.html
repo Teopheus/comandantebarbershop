@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comandante Barber Shop | ESTILO - TECNICA - ATITUTE</title>
+    <title>THE BARBER | Agendamento Premium</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -18,64 +18,121 @@
             --highlight: #ffffff;
             --error: #ff6b6b;
             --selection: #8c9ca4;
+            --success: #2ecc71;
             --font-display: 'Italiana', serif; 
             --font-body: 'Manrope', sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        /* USABILIDADE: Cursor nativo em interações */
         .booking-modal, .booking-modal *, button, a, select, input { cursor: auto !important; }
 
         body { background-color: var(--bg-dark); color: var(--text-main); font-family: var(--font-body); overflow-x: hidden; opacity: 0; }
 
+        /* FX */
         .noise-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9000; }
         
         .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: var(--bg-darker); z-index: 30000; display: flex; justify-content: center; align-items: center; color: var(--highlight); }
         .loader-count { font-family: var(--font-display); font-size: 5vw; }
 
+        /* Cursor */
         .cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; background: var(--highlight); border-radius: 50%; pointer-events: none; z-index: 20002; mix-blend-mode: exclusion; transform: translate(-50%, -50%); transition: transform 0.1s; }
         .cursor-follower { position: fixed; top: 0; left: 0; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; pointer-events: none; z-index: 20001; transform: translate(-50%, -50%); transition: transform 0.15s, width 0.3s, height 0.3s; }
         body.hovering .cursor-follower { transform: translate(-50%, -50%) scale(2); background: rgba(255,255,255,0.05); border-color: transparent; }
         body:has(.booking-modal:hover) .cursor, body:has(.booking-modal:hover) .cursor-follower { opacity: 0; }
 
-        /* MODAL */
-        .booking-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 43, 44, 0.95); backdrop-filter: blur(10px); z-index: 10001; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; padding: 20px; }
-        .booking-modal { width: 90%; max-width: 500px; background: var(--bg-dark); border: 1px solid var(--highlight); padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); max-height: 85vh; display: flex; flex-direction: column; position: relative; transform: translateY(50px); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 20px; flex-shrink: 0; }
-        .modal-body { overflow-y: auto; flex: 1; min-height: 0; padding-right: 5px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        /* --- MODAL (CORREÇÃO DE SCROLL UNIVERSAL) --- */
+        .booking-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(26, 43, 44, 0.95); backdrop-filter: blur(10px);
+            z-index: 10001; display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden;
+            padding: 20px;
+        }
+
+        .booking-modal {
+            width: 90%; max-width: 500px;
+            background: var(--bg-dark);
+            border: 1px solid var(--highlight);
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            max-height: 85vh;
+            display: flex; flex-direction: column;
+            position: relative; transform: translateY(50px);
+        }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1); 
+            padding-bottom: 20px; margin-bottom: 20px; flex-shrink: 0;
+        }
+
+        .modal-body {
+            overflow-y: auto; flex: 1; min-height: 0; padding-right: 5px;
+            -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+        }
+        
         .modal-body::-webkit-scrollbar { width: 4px; }
         .modal-body::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
         .modal-body::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+
         .modal-title { font-family: var(--font-display); font-size: 1.5rem; color: var(--highlight); }
         .close-btn { font-size: 0.8rem; letter-spacing: 2px; cursor: pointer; color: var(--accent); transition: 0.3s; }
         
         .step-label { font-size: 0.7rem; letter-spacing: 2px; color: var(--accent); margin-bottom: 15px; text-transform: uppercase; margin-top: 25px; }
         .step-label:first-child { margin-top: 0; }
+
         .services-grid-modal { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
         .service-chip { padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
         .service-chip:hover { border-color: var(--accent); }
         .service-chip.selected { background: var(--selection); color: #fff; border-color: var(--selection); font-weight: 600; }
+
         .pros-grid { display: flex; gap: 15px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 5px; }
         .pro-card { text-align: center; cursor: pointer; opacity: 0.5; transition: 0.3s; flex-shrink: 0; }
         .pro-card.selected, .pro-card:hover { opacity: 1; }
         .pro-img { width: 60px; height: 60px; border-radius: 50%; background-size: cover; margin-bottom: 10px; border: 2px solid transparent; transition: 0.3s; }
         .pro-card.selected .pro-img { border-color: var(--selection); transform: scale(1.1); }
         .pro-name { font-size: 0.8rem; display: block; }
+
         .date-scroller { display: flex; gap: 10px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
         .date-chip { background: rgba(255,255,255,0.05); padding: 10px 0; min-width: 80px; text-align: center; font-size: 0.75rem; cursor: pointer; border: 1px solid transparent; transition: 0.3s; flex-shrink: 0; }
         .date-chip.selected { border-color: var(--selection); background: var(--selection); color: #fff; }
+
         .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
         .time-slot { padding: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
         .time-slot:hover { border-color: var(--accent); }
         .time-slot.selected { background: var(--selection); color: #fff; border-color: var(--selection); }
         .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; pointer-events: none; background: rgba(255,0,0,0.1); border-color: transparent; }
+
         .client-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
         .input-full { grid-column: span 2; }
         .form-input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--accent); color: var(--highlight); border-radius: 4px; font-family: var(--font-body); }
         .form-input::placeholder { color: rgba(255,255,255,0.3); }
+
         .confirm-btn { width: 100%; padding: 18px; background: var(--bg-darker); border: 1px solid var(--highlight); color: var(--highlight); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0; }
         .confirm-btn:hover { background: var(--highlight); color: var(--bg-dark); }
         .confirm-btn.shake { animation: shake 0.5s; border-color: var(--error); color: var(--error); }
         @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+
+        /* --- TICKET DE CONFIRMAÇÃO (NOVO) --- */
+        .ticket-view { display: none; text-align: center; animation: fadeIn 0.5s; padding-top: 10px; }
+        .ticket-icon { width: 60px; height: 60px; background: rgba(39, 174, 96, 0.1); border-radius: 50%; color: var(--success); display: flex; justify-content: center; align-items: center; margin: 0 auto 20px; font-size: 1.5rem; }
+        .ticket-title { font-size: 1.5rem; color: var(--highlight); margin-bottom: 5px; font-family: var(--font-display); }
+        .ticket-subtitle { color: var(--text-main); font-size: 0.9rem; margin-bottom: 25px; opacity: 0.7; }
+        
+        .ticket-card { background: rgba(255,255,255,0.03); border: 1px dashed var(--accent); padding: 25px; border-radius: 12px; margin-bottom: 25px; text-align: left; }
+        .ticket-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem; }
+        .ticket-row span:first-child { color: var(--accent); }
+        .ticket-row span:last-child { color: var(--highlight); font-weight: 600; text-align: right; }
+        .ticket-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 15px 0; }
+        .ticket-status { display: inline-block; padding: 6px 12px; border-radius: 6px; background: rgba(243, 156, 18, 0.15); color: #f1c40f; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; width: 100%; text-align: center; margin-top: 10px; border: 1px solid rgba(243, 156, 18, 0.3); }
+        
+        .btn-whatsapp { background: #25D366; color: #fff; border: none; width: 100%; padding: 16px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .btn-whatsapp:hover { background: #1ebc57; transform: translateY(-2px); }
+        
+        .btn-close-ticket { background: transparent; border: 1px solid var(--accent); color: var(--accent); width: 100%; padding: 15px; border-radius: 8px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; transition: 0.3s; }
+        .btn-close-ticket:hover { border-color: var(--highlight); color: var(--highlight); }
 
         /* Layout */
         h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1; text-transform: uppercase; }
@@ -109,29 +166,15 @@
         .service-item:hover .service-name { color: var(--highlight); letter-spacing: 2px; }
         .service-item:hover { transform: translateX(10px); }
 
-        /* INSTAGRAM STYLE */
+        /* INSTAGRAM SECTION */
         .insta-section { position: relative; padding: 100px 5%; border-top: 1px solid rgba(255,255,255,0.05); }
-        .insta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 40px; }
-        .insta-item { 
-            height: 300px; background-size: cover; background-position: center; 
-            border: 1px solid rgba(255,255,255,0.1); transition: 0.5s; cursor: pointer; position: relative;
-            filter: grayscale(100%);
-        }
+        .insta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 40px; }
+        .insta-item { height: 300px; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.1); filter: grayscale(100%); transition: 0.5s; cursor: pointer; position: relative; }
         .insta-item:hover { filter: grayscale(0%); transform: scale(0.98); z-index: 2; }
-        .insta-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center;
-            opacity: 0; transition: 0.3s;
-        }
+        .insta-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; opacity: 0; transition: 0.3s; }
         .insta-item:hover .insta-overlay { opacity: 1; }
-        
         .insta-btn-wrap { text-align: center; margin-top: 50px; }
-        .btn-insta { 
-            display: inline-flex; align-items: center; gap: 10px;
-            padding: 15px 40px; border: 1px solid var(--accent); color: var(--highlight);
-            text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; text-decoration: none;
-            transition: 0.3s;
-        }
+        .btn-insta { display: inline-flex; align-items: center; gap: 10px; padding: 15px 40px; border: 1px solid var(--accent); color: var(--highlight); text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; text-decoration: none; transition: 0.3s; }
         .btn-insta:hover { background: var(--highlight); color: var(--bg-dark); }
 
         footer { padding: 120px 5%; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); }
@@ -169,51 +212,75 @@
             </div>
             
             <div class="modal-body" data-lenis-prevent>
-                <div class="step-label">01. ESCOLHA O SERVIÇO</div>
-                <div class="services-grid-modal">
-                    <div class="service-chip hover-trigger" data-service="Corte (R$ 35)">Corte (R$ 35)</div>
-                    <div class="service-chip hover-trigger" data-service="Corte à Máquina (R$ 25)">Corte à Máquina (R$ 25)</div>
-                    <div class="service-chip hover-trigger" data-service="Barba Completa (R$ 30)">Barba Completa (R$ 30)</div>
-                    <div class="service-chip hover-trigger" data-service="Barboterapia (R$ 40)">Barboterapia (R$ 40)</div>
-                    <div class="service-chip hover-trigger" data-service="Cabelo e Barba (R$ 60)">Cabelo e Barba (R$ 60)</div>
-                    <div class="service-chip hover-trigger" data-service="Acabamento (R$ 20)">Acabamento (R$ 20)</div>
-                    <div class="service-chip hover-trigger" data-service="Corte Feminino (R$ 50)">Corte Feminino (R$ 50)</div>
-                    <div class="service-chip hover-trigger" data-service="Sobrancelha (R$ 15)">Design Sobrancelha (R$ 15)</div>
+                <div id="formContainer">
+                    <div class="step-label">01. ESCOLHA O SERVIÇO</div>
+                    <div class="services-grid-modal">
+                        <div class="service-chip hover-trigger" data-service="Corte (R$ 35)">Corte (R$ 35)</div>
+                        <div class="service-chip hover-trigger" data-service="Corte à Máquina (R$ 25)">Corte à Máquina (R$ 25)</div>
+                        <div class="service-chip hover-trigger" data-service="Barba Completa (R$ 30)">Barba Completa (R$ 30)</div>
+                        <div class="service-chip hover-trigger" data-service="Barboterapia (R$ 40)">Barboterapia (R$ 40)</div>
+                        <div class="service-chip hover-trigger" data-service="Cabelo e Barba (R$ 60)">Cabelo e Barba (R$ 60)</div>
+                        <div class="service-chip hover-trigger" data-service="Acabamento (R$ 20)">Acabamento (R$ 20)</div>
+                        <div class="service-chip hover-trigger" data-service="Corte Feminino (R$ 50)">Corte Feminino (R$ 50)</div>
+                        <div class="service-chip hover-trigger" data-service="Sobrancelha (R$ 15)">Design Sobrancelha (R$ 15)</div>
+                    </div>
+
+                    <div class="step-label">02. ESCOLHA O PRO</div>
+                    <div class="pros-grid" id="pros-container">
+                        <p style="color:var(--accent); font-size:0.8rem;">Carregando equipe...</p>
+                    </div>
+
+                    <div class="step-label">03. DATA</div>
+                    <div class="date-scroller" id="date-container"></div>
+
+                    <div class="step-label">04. HORÁRIO</div>
+                    <div class="time-grid" id="time-container"></div>
+
+                    <div class="step-label">05. SEUS DADOS</div>
+                    <div class="client-inputs">
+                        <input type="text" id="clientName" class="form-input" placeholder="Seu Nome Completo">
+                        <input type="tel" id="clientPhone" class="form-input" placeholder="Seu WhatsApp">
+                        <input type="text" id="clientAddress" class="form-input input-full" placeholder="Endereço">
+                        <input type="text" id="clientDistrict" class="form-input input-full" placeholder="Bairro">
+                    </div>
+
+                    <button class="confirm-btn hover-trigger">CONFIRMAR AGENDAMENTO</button>
                 </div>
 
-                <div class="step-label">02. ESCOLHA O PRO</div>
-                <div class="pros-grid" id="pros-container">
-                    <p style="color:var(--accent); font-size:0.8rem;">Carregando equipe...</p>
+                <div class="ticket-view" id="successTicket">
+                    <div class="ticket-icon"><i class="fas fa-check"></i></div>
+                    <h3 class="ticket-title">SOLICITAÇÃO ENVIADA!</h3>
+                    <p class="ticket-subtitle">Aguarde a confirmação do barbeiro.</p>
+                    
+                    <div class="ticket-card">
+                        <div class="ticket-row"><span>Cliente</span><span id="ticketClient">...</span></div>
+                        <div class="ticket-row"><span>Serviço</span><span id="ticketService">...</span></div>
+                        <div class="ticket-row"><span>Profissional</span><span id="ticketPro">...</span></div>
+                        <div class="ticket-divider"></div>
+                        <div class="ticket-row"><span>Data</span><span id="ticketDate">...</span></div>
+                        <div class="ticket-row"><span>Horário</span><span id="ticketTime">...</span></div>
+                        <div class="ticket-status">AGUARDANDO CONFIRMAÇÃO</div>
+                    </div>
+
+                    <a href="#" id="btnZapLink" target="_blank" class="btn-whatsapp">
+                        <i class="fab fa-whatsapp"></i> ENVIAR COMPROVANTE
+                    </a>
+                    <button class="btn-close-ticket" onclick="closeModal()">FECHAR</button>
                 </div>
 
-                <div class="step-label">03. DATA</div>
-                <div class="date-scroller" id="date-container"></div>
-
-                <div class="step-label">04. HORÁRIO</div>
-                <div class="time-grid" id="time-container"></div>
-
-                <div class="step-label">05. SEUS DADOS</div>
-                <div class="client-inputs">
-                    <input type="text" id="clientName" class="form-input" placeholder="Seu Nome Completo">
-                    <input type="tel" id="clientPhone" class="form-input" placeholder="Seu WhatsApp">
-                    <input type="text" id="clientAddress" class="form-input input-full" placeholder="Endereço">
-                    <input type="text" id="clientDistrict" class="form-input input-full" placeholder="Bairro">
-                </div>
-
-                <button class="confirm-btn hover-trigger">CONFIRMAR E SALVAR</button>
             </div>
         </div>
     </div>
 
     <header>
-        <div class="logo hover-trigger">Comandante Barber Shop</div>
+        <div class="logo hover-trigger">BARBER/CO</div>
         <div class="menu-btn hover-trigger modal-trigger">AGENDAR</div>
     </header>
 
     <main>
         <section class="hero">
             <div class="hero-bg-wrap">
-                <img src="https://i.postimg.cc/nhYQHmd0/roose.jpg" class="hero-bg" data-speed="0.2">
+                <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?q=80&w=1976" class="hero-bg" data-speed="0.2">
             </div>
             <div style="z-index: 2; position: relative;">
                 <h1 class="hero-title">
@@ -235,7 +302,7 @@
                 <a class="hover-trigger modal-trigger" style="border-bottom: 1px solid var(--highlight); padding-bottom: 5px; color: var(--highlight);">AGENDAR VISITA</a>
             </div>
             <div class="about-img-wrap">
-                <img src="https://i.postimg.cc/ZqS02q4S/464137920-18243577183278142-7707372555074386777-n.jpg" class="about-img" data-speed="0.15">
+                <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=2070" class="about-img" data-speed="0.15">
             </div>
         </section>
 
@@ -260,10 +327,10 @@
             </div>
             
             <div class="insta-grid" id="instagram-feed">
-                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://i.postimg.cc/ZqS02q4S/464137920-18243577183278142-7707372555074386777-n.jpg');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
-                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://i.postimg.cc/k5mDz5qV/491453522-18263870821278142-1474846606238664027-n.jpg');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
-                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://i.postimg.cc/mrshJrBt/464228036-18243577174278142-1647762841902144367-n.jpg');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
-                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://i.postimg.cc/1zQ42zs8/486687305-18261637525278142-8372091606956365970-n.jpg');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1593702295094-aea8c5c13d99?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1503951914875-befbb71334d7?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1512690459411-b9245aed8ad5?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
             </div>
 
             <div class="insta-btn-wrap">
@@ -276,7 +343,7 @@
         <footer>
             <div class="big-cta hover-trigger modal-trigger">AGENDAR<br>AGORA</div>
             <div style="display: flex; justify-content: space-between; margin-top: 80px; font-size: 0.8rem; color: var(--accent);">
-                <div>Av. Fagundes Varela, 278 Galeria Olga Cunha, Olinda, Brazil</div><div>© Comandante Barber Shop 2025</div>
+                <div>Rua Dark Teal, 123 - SP</div><div>© 2025 Barber White Label</div>
             </div>
         </footer>
     </main>
@@ -307,18 +374,30 @@
         async function loadBarbers() {
             const container = document.getElementById('pros-container');
             const q = query(collection(db, "barbers"));
+            
             try {
                 const snapshot = await getDocs(q);
-                if (snapshot.empty) { container.innerHTML = '<p style="color:var(--accent);">Nenhum barbeiro.</p>'; return; }
+                if (snapshot.empty) {
+                    container.innerHTML = '<p style="color:var(--accent); font-size:0.8rem;">Nenhum barbeiro disponível.</p>';
+                    return;
+                }
+
                 let html = '';
                 snapshot.forEach(doc => {
                     const b = doc.data();
                     const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
-                    html += `<div class="pro-card hover-trigger" data-pro="${b.name}"><div class="pro-img" style="background-image: url('${photo}')"></div><span class="pro-name">${b.name}</span></div>`;
+                    html += `
+                        <div class="pro-card hover-trigger" data-pro="${b.name}">
+                            <div class="pro-img" style="background-image: url('${photo}')"></div>
+                            <span class="pro-name">${b.name}</span>
+                        </div>
+                    `;
                 });
                 container.innerHTML = html;
                 attachProEvents();
-            } catch (e) { console.error(e); }
+            } catch (e) {
+                console.error("Erro ao carregar equipe:", e);
+            }
         }
 
         // --- DATES & TIMES ---
@@ -334,6 +413,7 @@
             const dateContainer = document.getElementById('date-container');
             let dateHtml = '';
             const days = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+            
             for(let i=0; i<30; i++) {
                 const d = new Date();
                 d.setDate(d.getDate() + i);
@@ -341,6 +421,7 @@
                 const month = (d.getMonth() + 1).toString().padStart(2, '0');
                 const weekDay = days[d.getDay()];
                 const fullDate = `${day}/${month}`;
+                
                 let label = weekDay;
                 if(i === 0) label = "HOJE";
                 if(i === 1) label = "AMANHÃ";
@@ -351,7 +432,14 @@
             attachClickEvents();
         }
 
-        // --- UI & SCROLL ---
+        // --- LENIS ---
+        if (window.Lenis) {
+            window.lenis = new window.Lenis({ duration: 1.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smooth: true });
+            function raf(time) { window.lenis.raf(time); requestAnimationFrame(raf); }
+            requestAnimationFrame(raf);
+        }
+
+        // --- UI ---
         const countElement = document.querySelector('.loader-count');
         if(countElement) {
             let count = 0;
@@ -367,10 +455,12 @@
               .to('body', { opacity: 1, duration: 0.1 }, "-=1")
               .from('.hero-title span', { y: 100, opacity: 0, duration: 1, stagger: 0.2, ease: 'power4.out' })
               .to('.scroll-indicator', { opacity: 1, y: 0, duration: 1 }, "-=0.5");
+            
             initDateAndTimes();
             loadBarbers();
         }
 
+        // --- ANIMATIONS ---
         gsap.utils.toArray('[data-speed]').forEach(el => {
             gsap.fromTo(el, { yPercent: -15 }, {
                 yPercent: 15, ease: "none",
@@ -404,6 +494,7 @@
             });
 
             if (!selectedPro || !selectedDate) return;
+
             timeSlots.forEach(slot => slot.style.opacity = '0.5');
 
             try {
@@ -412,12 +503,15 @@
                     where("pro", "==", selectedPro),
                     where("date", "==", selectedDate)
                 );
+
                 const querySnapshot = await getDocs(q);
                 const busyTimes = [];
+                
                 querySnapshot.forEach((doc) => {
                     const data = doc.data();
                     if(data.status !== 'cancelado') busyTimes.push(data.time);
                 });
+
                 timeSlots.forEach(slot => {
                     slot.style.opacity = '1';
                     if (busyTimes.includes(slot.dataset.time)) {
@@ -475,21 +569,39 @@
             gsap.to(modalOverlay, { autoAlpha: 1, duration: 0.4 });
             gsap.to(modalBox, { y: 0, duration: 0.5, ease: 'back.out(1.7)' });
             if(window.lenis) window.lenis.stop();
+            
+            // Auto-select first date if none selected
+            if(!document.querySelector('.date-chip.selected')) {
+                const first = document.querySelector('.date-chip');
+                if(first) first.classList.add('selected');
+            }
             checkAvailability(); 
         }
         function closeModal() {
             gsap.to(modalBox, { y: 50, duration: 0.3 });
-            gsap.to(modalOverlay, { autoAlpha: 0, duration: 0.3, onComplete: () => { gsap.set(modalOverlay, { visibility: 'hidden' }); if(window.lenis) window.lenis.start(); }});
+            gsap.to(modalOverlay, { autoAlpha: 0, duration: 0.3, onComplete: () => { 
+                gsap.set(modalOverlay, { visibility: 'hidden' }); 
+                if(window.lenis) window.lenis.start(); 
+                
+                // Reset ticket view if visible
+                document.getElementById('formContainer').style.display = 'block';
+                document.getElementById('successTicket').style.display = 'none';
+            }});
         }
         document.querySelectorAll('.modal-trigger').forEach(btn => btn.addEventListener('click', openModal));
         document.querySelector('.close-btn').addEventListener('click', closeModal);
 
+        // --- CONFIRMAR ---
         document.querySelector('.confirm-btn').addEventListener('click', async function() {
             const btn = this;
+            
+            // Dados Agendamento
             const serviceEl = document.querySelector('.service-chip.selected');
             const pro = document.querySelector('.pro-card.selected')?.dataset.pro;
             const date = document.querySelector('.date-chip.selected')?.dataset.value;
             const time = document.querySelector('.time-slot.selected')?.dataset.time;
+            
+            // Dados Cliente
             const clientName = document.getElementById('clientName').value;
             const clientPhone = document.getElementById('clientPhone').value;
             const clientAddress = document.getElementById('clientAddress').value;
@@ -529,13 +641,21 @@
                     status: 'pendente', origin: 'web', timestamp: new Date().toISOString()
                 });
 
-                const telefoneBarbearia = "5581999152405"; 
-                const texto = `Olá! Fiz um agendamento:\n\n💈 ${serviceName}\n✂️ ${pro}\n📅 ${date} às ${time}\n\n👤 ${clientName}\n📞 ${clientPhone}`;
-                window.open(`https://wa.me/${telefoneBarbearia}?text=${encodeURIComponent(texto)}`, '_blank');
+                // UI UPDATE FOR TICKET
+                document.getElementById('formContainer').style.display = 'none';
                 
-                btn.innerText = "SUCESSO!";
-                btn.style.background = "#2ecc71";
-                setTimeout(() => { closeModal(); btn.innerText = "CONFIRMAR E SALVAR"; btn.style.background = ""; }, 2000);
+                document.getElementById('ticketClient').innerText = clientName;
+                document.getElementById('ticketService').innerText = serviceName;
+                document.getElementById('ticketPro').innerText = pro;
+                document.getElementById('ticketDate').innerText = date;
+                document.getElementById('ticketTime').innerText = time;
+
+                const telefoneBarbearia = "5511999152405"; 
+                const texto = `Olá! Fiz um agendamento:\n\n💈 ${serviceName}\n✂️ ${pro}\n📅 ${date} às ${time}\n\n👤 ${clientName}\n📞 ${clientPhone}\n\nAguardo confirmação!`;
+                document.getElementById('btnZapLink').href = `https://wa.me/${telefoneBarbearia}?text=${encodeURIComponent(texto)}`;
+
+                document.getElementById('successTicket').style.display = 'block';
+                document.querySelector('.modal-body').scrollTop = 0;
 
             } catch (e) {
                 console.error(e);
