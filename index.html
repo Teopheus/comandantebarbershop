@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE BARBER | Agendamento Inteligente</title>
+    <title>THE BARBER | Agendamento</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -23,23 +23,20 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
-        /* Cursor nativo em interações para usabilidade */
         .booking-modal, .booking-modal *, button, a, select, input { cursor: auto !important; }
 
         body { background-color: var(--bg-dark); color: var(--text-main); font-family: var(--font-body); overflow-x: hidden; opacity: 0; }
 
-        /* FX */
-        .noise-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj48ZmlsdGVyIGlkPSJnoiPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIwLjY1IiBudW1PY3RhdmVzTMiMyIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZykiIG9wYWNpdHk9IjAuMDUiLz48L3N2Zz4='); opacity: 0.06; pointer-events: none; z-index: 9000; }
+        .noise-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9000; }
+        
         .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: var(--bg-darker); z-index: 30000; display: flex; justify-content: center; align-items: center; color: var(--highlight); }
         .loader-count { font-family: var(--font-display); font-size: 5vw; }
 
-        /* Cursor */
         .cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; background: var(--highlight); border-radius: 50%; pointer-events: none; z-index: 20002; mix-blend-mode: exclusion; transform: translate(-50%, -50%); transition: transform 0.1s; }
         .cursor-follower { position: fixed; top: 0; left: 0; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; pointer-events: none; z-index: 20001; transform: translate(-50%, -50%); transition: transform 0.15s, width 0.3s, height 0.3s; }
         body.hovering .cursor-follower { transform: translate(-50%, -50%) scale(2); background: rgba(255,255,255,0.05); border-color: transparent; }
         body:has(.booking-modal:hover) .cursor, body:has(.booking-modal:hover) .cursor-follower { opacity: 0; }
 
-        /* Modal */
         .booking-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 43, 44, 0.95); backdrop-filter: blur(10px); z-index: 10001; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; }
         .booking-modal { width: 90%; max-width: 500px; background: var(--bg-dark); border: 1px solid var(--highlight); padding: 40px; transform: translateY(50px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 30px; }
@@ -67,13 +64,12 @@
         .time-slot { padding: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
         .time-slot:hover { border-color: var(--accent); }
         .time-slot.selected { background: var(--selection); color: #fff; border-color: var(--selection); }
-        /* Estilo para horário ocupado */
-        .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; pointer-events: none; background: rgba(255,0,0,0.1); border-color: transparent; }
+        .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; pointer-events: none; background: rgba(255,0,0,0.1); border-color: transparent; color: var(--accent); }
 
         .confirm-btn { width: 100%; padding: 18px; background: var(--bg-darker); border: 1px solid var(--highlight); color: var(--highlight); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
         .confirm-btn:hover { background: var(--highlight); color: var(--bg-dark); }
         .confirm-btn.shake { animation: shake 0.5s; border-color: var(--error); color: var(--error); }
-        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
 
         /* Layout */
         h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1; text-transform: uppercase; }
@@ -271,14 +267,23 @@
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
         import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
-        // Importações seguras para Vercel
+        // Importações seguras para Vercel (CDNs globais)
         import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
         import ScrollTrigger from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js/+esm";
-        import Lenis from "https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/+esm";
+        // Lenis via script tag global (alternativa mais estável para erros de build)
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+
+    <script type="module">
+        // RE-IMPORTAR O QUE PRECISA NO ESCOPO DO MODULO
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
+        import ScrollTrigger from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js/+esm";
 
         gsap.registerPlugin(ScrollTrigger);
 
-        // CONFIGURAÇÃO FIREBASE (FORNECIDA POR VOCÊ)
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -290,146 +295,14 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
         const db = getFirestore(app);
 
-        // --- CHECAR DISPONIBILIDADE (SINCRONIA COM ADMIN) ---
-        async function checkAvailability() {
-            const selectedPro = document.querySelector('.pro-card.selected')?.dataset.pro;
-            const selectedDate = document.querySelector('.date-chip.selected')?.dataset.value;
-            const timeSlots = document.querySelectorAll('.time-slot');
-
-            timeSlots.forEach(slot => {
-                slot.classList.remove('disabled');
-                slot.style.opacity = '1';
-                slot.style.pointerEvents = 'all';
-                slot.style.textDecoration = 'none';
-            });
-
-            if (!selectedPro || !selectedDate) return;
-
-            // Feedback visual
-            timeSlots.forEach(slot => slot.style.opacity = '0.5');
-
-            try {
-                // Consulta ao Firestore
-                const q = query(
-                    collection(db, "agendamentos"),
-                    where("pro", "==", selectedPro),
-                    where("date", "==", selectedDate),
-                    where("status", "!=", "cancelado")
-                );
-
-                const querySnapshot = await getDocs(q);
-                const busyTimes = [];
-                querySnapshot.forEach((doc) => {
-                    const data = doc.data();
-                    if(data.time) busyTimes.push(data.time);
-                });
-
-                // Bloquear horários
-                timeSlots.forEach(slot => {
-                    slot.style.opacity = '1';
-                    if (busyTimes.includes(slot.dataset.time)) {
-                        slot.classList.add('disabled');
-                        slot.classList.remove('selected');
-                        slot.style.opacity = '0.3';
-                        slot.style.pointerEvents = 'none';
-                        slot.style.textDecoration = 'line-through';
-                    }
-                });
-
-            } catch (error) {
-                console.error("Erro ao verificar agenda:", error);
-                timeSlots.forEach(slot => slot.style.opacity = '1');
-            }
-        }
-
-        // --- EVENTOS DE SELEÇÃO ---
-        document.querySelectorAll('.pro-card, .date-chip').forEach(el => {
-            el.addEventListener('click', function() {
-                this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
-                this.classList.add('selected');
-                checkAvailability(); // <--- CHAMA A CHECAGEM
-            });
-        });
-
-        document.querySelectorAll('.service-chip, .time-slot').forEach(el => {
-            el.addEventListener('click', function() {
-                if(this.classList.contains('disabled')) return;
-                this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
-                this.classList.add('selected');
-            });
-        });
-
-        // --- CONFIRMAR E SALVAR ---
-        document.querySelector('.confirm-btn').addEventListener('click', async function() {
-            const btn = this;
-            const serviceEl = document.querySelector('.service-chip.selected');
-            const pro = document.querySelector('.pro-card.selected')?.dataset.pro;
-            const date = document.querySelector('.date-chip.selected')?.dataset.value;
-            const time = document.querySelector('.time-slot.selected')?.dataset.time;
-
-            if (!serviceEl || !pro || !date || !time) {
-                btn.innerText = "PREENCHA TUDO";
-                setTimeout(() => btn.innerText = "CONFIRMAR", 1000);
-                return;
-            }
-
-            btn.innerText = "ENVIANDO...";
-            
-            const serviceFull = serviceEl.dataset.service; 
-            const parts = serviceFull.split('(');
-            const serviceName = parts[0].trim();
-            const servicePrice = parts.length > 1 ? parts[1].replace(')', '') : 'R$ 00';
-
-            try {
-                // A) Salvar no Firestore
-                await addDoc(collection(db, "agendamentos"), {
-                    service: serviceName,
-                    price: servicePrice,
-                    pro: pro,
-                    date: date,
-                    time: time,
-                    status: 'pendente',
-                    origin: 'web',
-                    timestamp: new Date().toISOString()
-                });
-
-                // B) WhatsApp
-                const telefoneBarbearia = "5511999999999"; 
-                const texto = `Olá! Fiz um agendamento pelo site e gostaria de confirmar:
-
-💈 *Serviço:* ${serviceFull}
-✂️ *Profissional:* ${pro}
-📅 *Data:* ${date}
-⏰ *Horário:* ${time}
-
-Já está no sistema!`;
-
-                window.open(`https://wa.me/${telefoneBarbearia}?text=${encodeURIComponent(texto)}`, '_blank');
-                
-                btn.innerText = "SUCESSO!";
-                btn.style.background = "#2ecc71";
-                setTimeout(() => { 
-                    closeModal(); 
-                    btn.innerText = "CONFIRMAR E SALVAR"; 
-                    btn.style.background = ""; 
-                }, 2000);
-
-            } catch (e) {
-                console.error(e);
-                alert("Erro ao conectar. WhatsApp será aberto.");
-                window.open(`https://wa.me/5511999999999?text=${encodeURIComponent("Erro Sistêmico ao agendar.")}`, '_blank');
-                btn.innerText = "CONFIRMAR";
-            }
-        });
-
-        // --- UI VISUAL ---
+        // --- LENIS INIT ---
         const lenis = new Lenis({ duration: 1.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smooth: true });
         function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
 
+        // --- LOADER ---
         const countElement = document.querySelector('.loader-count');
         let count = 0;
         const countInterval = setInterval(() => {
@@ -445,11 +318,13 @@ Já está no sistema!`;
               .to('.scroll-indicator', { opacity: 1, y: 0, duration: 1 }, "-=0.5");
         }
 
+        // --- ANIMATIONS ---
         gsap.utils.toArray('[data-speed]').forEach(el => {
             gsap.to(el, { y: (i, target) => ScrollTrigger.maxScroll(window) * target.dataset.speed, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0 } });
         });
         gsap.to('.about-img-wrap', { clipPath: 'inset(0% 0 0 0)', duration: 1.5, ease: 'power4.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
 
+        // --- CURSOR ---
         const cursor = document.querySelector('.cursor');
         const follower = document.querySelector('.cursor-follower');
         window.addEventListener('mousemove', (e) => {
@@ -461,23 +336,156 @@ Já está no sistema!`;
             el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
         });
 
-        // MODAL TOGGLE
+        // --- CHECK AVAILABILITY ---
+        async function checkAvailability() {
+            const selectedPro = document.querySelector('.pro-card.selected')?.dataset.pro;
+            const selectedDate = document.querySelector('.date-chip.selected')?.dataset.value;
+            const timeSlots = document.querySelectorAll('.time-slot');
+
+            // Reset visual
+            timeSlots.forEach(slot => {
+                slot.classList.remove('disabled');
+                slot.style.opacity = '1';
+                slot.style.pointerEvents = 'all';
+                slot.style.textDecoration = 'none';
+            });
+
+            if (!selectedPro || !selectedDate) return;
+
+            // Feedback Loading
+            timeSlots.forEach(slot => slot.style.opacity = '0.5');
+
+            try {
+                // Consulta: Me dê todos os docs deste Pro nesta Data que NÃO estejam cancelados
+                const q = query(
+                    collection(db, "agendamentos"),
+                    where("pro", "==", selectedPro),
+                    where("date", "==", selectedDate)
+                );
+
+                const querySnapshot = await getDocs(q);
+                const busyTimes = [];
+                
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    // Só bloqueia se não estiver cancelado
+                    if(data.status !== 'cancelado') {
+                        busyTimes.push(data.time);
+                    }
+                });
+
+                timeSlots.forEach(slot => {
+                    slot.style.opacity = '1';
+                    if (busyTimes.includes(slot.dataset.time)) {
+                        slot.classList.add('disabled');
+                        slot.classList.remove('selected');
+                        slot.style.opacity = '0.3';
+                        slot.style.pointerEvents = 'none';
+                        slot.style.textDecoration = 'line-through';
+                    }
+                });
+
+            } catch (error) {
+                console.error("Erro check:", error);
+                timeSlots.forEach(slot => slot.style.opacity = '1');
+            }
+        }
+
+        // --- EVENTS ---
+        
+        // Modal Open/Close
         const modalOverlay = document.querySelector('.booking-overlay');
         const modalBox = document.querySelector('.booking-modal');
+        
         function openModal() {
             gsap.set(modalOverlay, { visibility: 'visible' });
             gsap.to(modalOverlay, { autoAlpha: 1, duration: 0.4 });
             gsap.to(modalBox, { y: 0, duration: 0.5, ease: 'back.out(1.7)' });
             lenis.stop();
-            checkAvailability(); // Checa ao abrir
+            checkAvailability(); // Check imediato ao abrir
         }
         function closeModal() {
             gsap.to(modalBox, { y: 50, duration: 0.3 });
             gsap.to(modalOverlay, { autoAlpha: 0, duration: 0.3, onComplete: () => { gsap.set(modalOverlay, { visibility: 'hidden' }); lenis.start(); }});
         }
+        
         document.querySelectorAll('.modal-trigger').forEach(btn => btn.addEventListener('click', openModal));
         document.querySelector('.close-btn').addEventListener('click', closeModal);
 
+        // Seleção Pro/Data -> Dispara Check
+        document.querySelectorAll('.pro-card, .date-chip').forEach(el => {
+            el.addEventListener('click', function() {
+                this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                this.classList.add('selected');
+                checkAvailability();
+            });
+        });
+
+        // Seleção Serviço/Hora (Sem check)
+        document.querySelectorAll('.service-chip, .time-slot').forEach(el => {
+            el.addEventListener('click', function() {
+                if(this.classList.contains('disabled')) return;
+                this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // --- CONFIRMAR ---
+        document.querySelector('.confirm-btn').addEventListener('click', async function() {
+            const btn = this;
+            const serviceEl = document.querySelector('.service-chip.selected');
+            const pro = document.querySelector('.pro-card.selected')?.dataset.pro;
+            const date = document.querySelector('.date-chip.selected')?.dataset.value;
+            const time = document.querySelector('.time-slot.selected')?.dataset.time;
+
+            if (!serviceEl || !pro || !date || !time) {
+                btn.innerText = "PREENCHA TUDO";
+                setTimeout(() => btn.innerText = "CONFIRMAR", 1000);
+                return;
+            }
+
+            btn.innerText = "VERIFICANDO...";
+
+            // DUPLA CHECAGEM (Evita conflito de último segundo)
+            const q = query(collection(db, "agendamentos"), where("pro", "==", pro), where("date", "==", date), where("time", "==", time));
+            const snap = await getDocs(q);
+            let isTaken = false;
+            snap.forEach(doc => { if(doc.data().status !== 'cancelado') isTaken = true; });
+
+            if(isTaken) {
+                alert("Ops! Esse horário acabou de ser reservado. Escolha outro.");
+                btn.innerText = "CONFIRMAR";
+                checkAvailability();
+                return;
+            }
+
+            btn.innerText = "AGENDANDO...";
+            
+            const serviceFull = serviceEl.dataset.service; 
+            const parts = serviceFull.split('(');
+            const serviceName = parts[0].trim();
+            const servicePrice = parts.length > 1 ? parts[1].replace(')', '') : 'R$ 00';
+
+            try {
+                await addDoc(collection(db, "agendamentos"), {
+                    service: serviceName, price: servicePrice, pro: pro, date: date, time: time,
+                    status: 'pendente', origin: 'web', timestamp: new Date().toISOString()
+                });
+
+                const telefoneBarbearia = "5581999152405"; 
+                const texto = `Olá! Fiz um agendamento pelo site:\n💈 ${serviceName}\n✂️ ${pro}\n📅 ${date} às ${time}`;
+                window.open(`https://wa.me/${telefoneBarbearia}?text=${encodeURIComponent(texto)}`, '_blank');
+                
+                btn.innerText = "SUCESSO!";
+                btn.style.background = "#2ecc71";
+                setTimeout(() => { closeModal(); btn.innerText = "CONFIRMAR E SALVAR"; btn.style.background = ""; }, 2000);
+
+            } catch (e) {
+                console.error(e);
+                alert("Erro de conexão.");
+                btn.innerText = "TENTAR NOVAMENTE";
+            }
+        });
     </script>
 </body>
 </html>
