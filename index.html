@@ -78,6 +78,7 @@
             min-height: 0; /* Fix Firefox */
             padding-right: 5px;
             -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain; /* Impede scroll do body */
         }
         
         /* Scrollbar estilizada */
@@ -185,7 +186,7 @@
                 <div class="close-btn hover-trigger">FECHAR [X]</div>
             </div>
             
-            <div class="modal-body">
+            <div class="modal-body" data-lenis-prevent>
                 <div class="step-label">01. ESCOLHA O SERVIÇO</div>
                 <div class="services-grid-modal">
                     <div class="service-chip hover-trigger" data-service="Corte (R$ 35)">Corte (R$ 35)</div>
@@ -284,6 +285,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
         import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        
         import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
         import ScrollTrigger from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js/+esm";
         
@@ -302,9 +304,6 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
-
-        // --- LENIS SCROLL (TAG GLOBAL NO FIM PARA EVITAR ERRO) ---
-        // A lógica de animação é chamada abaixo, mas o JS do Lenis é carregado via script tag.
 
         // --- GERAÇÃO DINÂMICA DE DATAS E HORAS ---
         function initDateAndTimes() {
@@ -549,7 +548,6 @@
     
     <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
     <script>
-        // Init Lenis Global
         if (window.Lenis) {
             window.lenis = new window.Lenis({ duration: 1.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smooth: true });
             function raf(time) { window.lenis.raf(time); requestAnimationFrame(raf); }
