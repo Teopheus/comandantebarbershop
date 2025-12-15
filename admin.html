@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADMIN | Gestão Financeira</title>
+    <title>ADMIN | Barber Pro System</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -44,74 +44,141 @@
         .view-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* HEADER & FILTERS */
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        /* HEADER */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px; }
         .header h1 { color: var(--highlight); font-size: 1.8rem; }
-        
-        .filters-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; background: var(--bg-panel); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); align-items: flex-end; }
-        .filter-group { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px; }
-        .filter-group label { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
-        .filter-input { background: var(--bg-dark); border: 1px solid var(--accent); color: var(--highlight); padding: 10px; border-radius: 6px; outline: none; }
-
+        .controls-bar { display: flex; gap: 10px; align-items: center; }
+        .date-picker { background: var(--bg-panel); border: 1px solid var(--accent); color: var(--highlight); padding: 10px; border-radius: 6px; cursor: pointer; }
+        .search-bar { background: var(--bg-panel); border: 1px solid var(--accent); color: var(--highlight); padding: 10px; border-radius: 6px; width: 250px; }
         .btn-action { background: var(--success); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; }
         .btn-block { background: var(--danger); }
-
-        /* KPI & CHARTS */
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
-        .kpi-card { background: var(--bg-panel); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
-        .kpi-value { font-size: 1.8rem; font-weight: 700; color: var(--highlight); margin-top: 5px; }
-
-        .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; height: 350px; }
-        .chart-box { background: var(--bg-panel); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; }
-        .chart-title { font-size: 0.9rem; color: var(--highlight); margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
-        .canvas-container { flex: 1; position: relative; }
 
         /* TABLE */
         .table-container { background: var(--bg-panel); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; min-width: 700px; }
         th { text-align: left; padding: 15px; color: var(--accent); font-size: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
         td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
-        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
-        .st-confirmed { background: rgba(46, 204, 113, 0.2); color: var(--success); }
-        .st-pending { background: rgba(241, 196, 15, 0.2); color: var(--warning); }
-        .st-blocked { background: rgba(231, 76, 60, 0.2); color: var(--danger); }
-        .action-btn { background: none; border: none; cursor: pointer; color: var(--accent); transition: 0.3s; margin-left: 5px; }
-        .action-btn:hover { color: var(--highlight); }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; display: inline-block; }
+        .st-confirmed { background: rgba(46, 204, 113, 0.15); color: var(--success); border: 1px solid rgba(46, 204, 113, 0.3); }
+        .st-pendente { background: rgba(241, 196, 15, 0.15); color: var(--warning); border: 1px solid rgba(241, 196, 15, 0.3); }
+        .st-bloqueado { background: rgba(231, 76, 60, 0.15); color: var(--danger); border: 1px solid rgba(231, 76, 60, 0.3); }
+        .action-btn { background: none; border: none; cursor: pointer; color: var(--accent); transition: 0.3s; margin-left: 5px; font-size: 1rem; }
+        .action-btn:hover { color: var(--highlight); transform: scale(1.1); }
+
+        /* EQUIPE */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .team-card { background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; text-align: center; position: relative; transition:0.3s; }
+        .team-card:hover { transform: translateY(-5px); border-color: var(--highlight); }
+        .team-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; border: 2px solid var(--accent); }
+        .team-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; }
+        .btn-icon-team { color: var(--accent); cursor: pointer; }
+        .btn-icon-team:hover { color: var(--highlight); }
+        .btn-del-team:hover { color: var(--danger); }
 
         /* MODAL */
-        #modalOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; display: none; justify-content: center; align-items: center; }
-        .modal-box { background: var(--bg-dark); padding: 30px; border-radius: 12px; width: 90%; max-width: 500px; border: 1px solid var(--accent); }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; display: none; justify-content: center; align-items: center; }
+        .modal-box { background: var(--bg-dark); padding: 30px; border-radius: 12px; width: 90%; max-width: 500px; border: 1px solid var(--accent); position: relative; }
+        .modal-box h3 { color: var(--highlight); margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
         .modal-form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .full-width { grid-column: span 2; }
-        .modal-box input, .modal-box select { width: 100%; padding: 10px; background: var(--bg-panel); border: 1px solid var(--accent); color: var(--highlight); border-radius: 4px; }
-        .action-row { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+        .modal-box input, .modal-box select { width: 100%; padding: 12px; background: var(--bg-panel); border: 1px solid var(--accent); color: var(--highlight); border-radius: 6px; outline: none; }
+        .action-row { display: flex; gap: 10px; margin-top: 25px; justify-content: flex-end; }
         .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--highlight); padding: 10px 20px; border-radius: 4px; cursor: pointer; }
-
-        @media (max-width: 1024px) {
-            .charts-row { grid-template-columns: 1fr; height: auto; }
-            .canvas-container { height: 300px; }
-        }
+        .checkbox-wrapper { display: flex; align-items: center; gap: 10px; color: var(--accent); font-size: 0.9rem; margin-top: 10px; }
+        .checkbox-wrapper input { width: auto; }
     </style>
 </head>
 <body>
 
     <div id="loginOverlay">
         <div class="login-box">
-            <h2 style="color:var(--highlight); margin-bottom:20px;">BARBER MANAGER</h2>
-            <input type="email" id="emailInput" class="login-input" placeholder="admin@barber.com">
+            <h2 style="color:var(--highlight); margin-bottom:20px;">ADMIN ACCESS</h2>
+            <input type="email" id="emailInput" class="login-input" placeholder="E-mail">
             <input type="password" id="passInput" class="login-input" placeholder="Senha">
             <button id="btnLogin" class="login-btn">ENTRAR</button>
             <p id="loginError" class="error-msg"></p>
         </div>
     </div>
 
-    <div id="modalOverlay">
+    <div id="modalApp" class="overlay">
         <div class="modal-box">
-            <h3 id="modalTitle" style="color:var(--highlight); margin-bottom:20px;">Novo</h3>
-            <div id="modalFormContent"></div>
+            <h3 id="modalAppTitle">Novo Agendamento</h3>
+            <input type="hidden" id="appId"> 
+            
+            <div class="modal-form">
+                <div class="full-width">
+                    <label style="font-size:0.75rem; color:var(--accent);">Tipo</label>
+                    <select id="entryType" class="login-input" onchange="toggleBlockMode()">
+                        <option value="agendamento">Agendamento Cliente</option>
+                        <option value="bloqueio">Bloquear Horário</option>
+                    </select>
+                </div>
+
+                <div class="full-width field-client">
+                    <input type="text" id="newClient" placeholder="Nome do Cliente">
+                </div>
+                <div class="full-width field-client">
+                    <input type="text" id="newPhone" placeholder="Telefone / WhatsApp">
+                </div>
+                <div class="full-width field-client">
+                    <select id="newService">
+                        <option value="Corte">Corte (R$ 35)</option>
+                        <option value="Barba">Barba (R$ 30)</option>
+                        <option value="Combo">Combo (R$ 60)</option>
+                    </select>
+                </div>
+
+                <div class="full-width">
+                    <label style="font-size:0.75rem; color:var(--accent);">Profissional</label>
+                    <select id="newPro"></select>
+                </div>
+
+                <div class="full-width">
+                    <input type="text" id="newDate" placeholder="Data (DD/MM)">
+                </div>
+
+                <div class="full-width field-block" style="display:none;">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="fullDayCheck" onchange="toggleTimeInputs()">
+                        <label for="fullDayCheck">Bloquear o dia inteiro (Folga/Feriado)</label>
+                    </div>
+                </div>
+
+                <div id="timeInputsGroup">
+                    <input type="text" id="timeStart" placeholder="Hora Início (Ex: 13:00)">
+                </div>
+                <div id="timeInputsGroupEnd" style="display:none;">
+                    <input type="text" id="timeEnd" placeholder="Hora Fim (Ex: 16:00)">
+                </div>
+                
+                <div class="full-width field-client">
+                    <input type="text" id="newPrice" placeholder="Valor (Ex: 35.00)">
+                </div>
+            </div>
+            
             <div class="action-row">
-                <button class="btn-outline" onclick="closeModal()">Cancelar</button>
-                <button class="btn-action" onclick="saveData()">Salvar</button>
+                <button class="btn-outline" onclick="closeModal('modalApp')">Cancelar</button>
+                <button class="btn-action" onclick="saveAppointmentData()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalBarber" class="overlay">
+        <div class="modal-box">
+            <h3 id="barberModalTitle">Adicionar Barbeiro</h3>
+            <input type="hidden" id="barberId">
+            <div class="modal-form">
+                <div class="full-width">
+                    <input type="text" id="barberName" placeholder="Nome Completo">
+                </div>
+                <div class="full-width">
+                    <input type="text" id="barberPhoto" placeholder="URL da Foto (Instagram/Imgur)">
+                    <small style="color:var(--accent); font-size:0.7rem;">Deixe vazio para avatar aleatório.</small>
+                </div>
+            </div>
+            <div class="action-row">
+                <button class="btn-outline" onclick="closeModal('modalBarber')">Cancelar</button>
+                <button class="btn-action" onclick="saveBarberData()">Salvar</button>
             </div>
         </div>
     </div>
@@ -121,7 +188,6 @@
             <div class="admin-logo">BARBER<span style="color:var(--accent)">PRO</span></div>
             <nav>
                 <div class="nav-item active" onclick="nav('agenda', this)"><i class="fas fa-calendar-alt"></i> Agenda</div>
-                <div class="nav-item" onclick="nav('financeiro', this)"><i class="fas fa-chart-line"></i> Relatório Financeiro</div>
                 <div class="nav-item" onclick="nav('equipe', this)"><i class="fas fa-user-tie"></i> Equipe</div>
                 <div class="nav-item" onclick="nav('clientes', this)"><i class="fas fa-users"></i> Clientes</div>
                 <div class="nav-item logout" id="btnLogout"><i class="fas fa-sign-out-alt"></i> Sair</div>
@@ -131,83 +197,38 @@
         <main>
             <div id="view-agenda" class="view-section active">
                 <div class="header">
-                    <h1>Agenda Operacional</h1>
+                    <h1>Agenda</h1>
+                    <div class="controls-bar">
+                        <input type="date" id="dateFilter" class="date-picker" onchange="renderAgenda()">
+                        <button class="btn-outline" onclick="resetDateFilter()">Hoje</button>
+                        <input type="text" id="searchFilter" class="search-bar" placeholder="Buscar cliente..." onkeyup="renderAgenda()">
+                    </div>
                     <div style="display:flex; gap:10px;">
-                        <button class="btn-action btn-block" onclick="openModal('bloqueio')"><i class="fas fa-lock"></i> Bloquear</button>
-                        <button class="btn-action" onclick="openModal('agendamento')"><i class="fas fa-plus"></i> Novo</button>
+                        <button class="btn-action btn-block" onclick="openAppModal('bloqueio')"><i class="fas fa-lock"></i></button>
+                        <button class="btn-action" onclick="openAppModal('agendamento')"><i class="fas fa-plus"></i> Novo</button>
                     </div>
                 </div>
-                <div class="kpi-grid">
-                    <div class="kpi-card"><small style="color:var(--accent)">HOJE</small><div class="kpi-value" id="todayCount">0</div></div>
-                    <div class="kpi-card"><small style="color:var(--accent)">PENDENTES</small><div class="kpi-value" style="color:var(--warning)" id="pendingCount">0</div></div>
-                    <div class="kpi-card"><small style="color:var(--accent)">CONFIRMADOS</small><div class="kpi-value" style="color:var(--success)" id="confirmedCount">0</div></div>
-                </div>
+
                 <div class="table-container">
                     <table>
-                        <thead><tr><th>DATA</th><th>HORA</th><th>CLIENTE</th><th>SERVIÇO</th><th>PRO</th><th>STATUS</th><th>AÇÃO</th></tr></thead>
+                        <thead><tr><th>HORA</th><th>CLIENTE</th><th>SERVIÇO</th><th>PRO</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
                         <tbody id="tableAgenda"></tbody>
                     </table>
                 </div>
             </div>
 
-            <div id="view-financeiro" class="view-section">
-                <div class="header"><h1>Relatório Financeiro</h1></div>
-                
-                <div class="filters-bar">
-                    <div class="filter-group">
-                        <label>Período</label>
-                        <select id="filterPeriod" class="filter-input" onchange="updateFinance()">
-                            <option value="today">Hoje</option>
-                            <option value="week">Esta Semana</option>
-                            <option value="month" selected>Este Mês</option>
-                            <option value="year">Este Ano</option>
-                            <option value="all">Todo o Período</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label>Barbeiro</label>
-                        <select id="filterPro" class="filter-input" onchange="updateFinance()">
-                            <option value="all">Todos</option>
-                            </select>
-                    </div>
-                    <div class="filter-group">
-                        <label>Serviço</label>
-                        <select id="filterService" class="filter-input" onchange="updateFinance()">
-                            <option value="all">Todos</option>
-                            <option value="Corte">Corte</option>
-                            <option value="Barba">Barba</option>
-                            <option value="Combo">Combo</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="kpi-grid">
-                    <div class="kpi-card"><small>FATURAMENTO TOTAL</small><div class="kpi-value" style="color:var(--success)" id="finTotal">R$ 0,00</div></div>
-                    <div class="kpi-card"><small>TICKET MÉDIO</small><div class="kpi-value" id="finTicket">R$ 0,00</div></div>
-                    <div class="kpi-card"><small>ATENDIMENTOS</small><div class="kpi-value" id="finCount">0</div></div>
-                </div>
-
-                <div class="charts-row">
-                    <div class="chart-box">
-                        <div class="chart-title">Receita por Profissional</div>
-                        <div class="canvas-container"><canvas id="barChart"></canvas></div>
-                    </div>
-                    <div class="chart-box">
-                        <div class="chart-title">Receita por Serviço</div>
-                        <div class="canvas-container"><canvas id="pieChart"></canvas></div>
-                    </div>
-                </div>
-            </div>
-
             <div id="view-equipe" class="view-section">
-                <div class="header"><h1>Equipe</h1><button class="btn-action" onclick="addBarberPrompt()"><i class="fas fa-plus"></i> Add</button></div>
-                <div id="teamContainer" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:20px;"></div>
+                <div class="header">
+                    <h1>Equipe</h1>
+                    <button class="btn-action" onclick="openBarberModal()"><i class="fas fa-plus"></i> Adicionar</button>
+                </div>
+                <div class="team-grid" id="teamContainer"></div>
             </div>
 
             <div id="view-clientes" class="view-section">
                 <div class="header"><h1>Clientes</h1></div>
                 <div class="table-container">
-                    <table><thead><tr><th>NOME</th><th>BAIRRO</th><th>TELEFONE</th><th>VISITAS</th><th>TOTAL GASTO</th></tr></thead><tbody id="tableClients"></tbody></table>
+                    <table><thead><tr><th>NOME</th><th>BAIRRO</th><th>TELEFONE</th><th>VISITAS</th><th>TOTAL</th></tr></thead><tbody id="tableClients"></tbody></table>
                 </div>
             </div>
         </main>
@@ -218,7 +239,6 @@
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // FIREBASE CONFIG
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -235,14 +255,12 @@
 
         let allAppointments = [];
         let allBarbers = [];
-        let chartBar = null;
-        let chartPie = null;
 
-        // AUTH
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 document.getElementById('loginOverlay').style.display = 'none';
                 document.getElementById('appContent').style.display = 'flex';
+                document.getElementById('dateFilter').valueAsDate = new Date();
                 initData();
             } else {
                 document.getElementById('loginOverlay').style.display = 'flex';
@@ -260,184 +278,90 @@
         });
         document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
 
-        // DATA SYNC
         function initData() {
             const qApp = query(collection(db, "agendamentos"), orderBy("timestamp", "desc"));
             onSnapshot(qApp, (snap) => {
                 allAppointments = [];
                 snap.forEach(d => allAppointments.push({ id: d.id, ...d.data() }));
                 renderAgenda();
-                updateFinance();
                 generateClientReport();
             });
 
             const qBarb = collection(db, "barbers");
             onSnapshot(qBarb, (snap) => {
                 allBarbers = [];
-                const sel = document.getElementById('filterPro');
-                sel.innerHTML = '<option value="all">Todos</option>';
-                const teamC = document.getElementById('teamContainer');
-                teamC.innerHTML = '';
-
-                snap.forEach(d => {
-                    const b = { id: d.id, ...d.data() };
-                    allBarbers.push(b);
-                    sel.innerHTML += `<option value="${b.name}">${b.name}</option>`;
-                    
-                    const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
-                    teamC.innerHTML += `
-                        <div style="background:var(--bg-panel); padding:20px; border-radius:12px; text-align:center; position:relative;">
-                            <i class="fas fa-times" style="position:absolute; top:10px; right:10px; color:var(--danger); cursor:pointer;" onclick="window.delBarber('${b.id}')"></i>
-                            <img src="${photo}" style="width:70px; height:70px; border-radius:50%; margin-bottom:10px;">
-                            <h4 style="color:var(--highlight)">${b.name}</h4>
-                        </div>`;
-                });
+                snap.forEach(d => allBarbers.push({ id: d.id, ...d.data() }));
+                renderTeam();
+                updateBarberSelect();
             });
         }
 
-        // --- LÓGICA DE DATA PARA FILTROS ---
-        function isSameDay(d1, d2) { return d1.getFullYear()===d2.getFullYear() && d1.getMonth()===d2.getMonth() && d1.getDate()===d2.getDate(); }
-        function isSameMonth(d1, d2) { return d1.getFullYear()===d2.getFullYear() && d1.getMonth()===d2.getMonth(); }
-        function isSameYear(d1, d2) { return d1.getFullYear()===d2.getFullYear(); }
-        function isSameWeek(d) {
-            const today = new Date();
-            const startOfWeek = new Date(today);
-            startOfWeek.setDate(today.getDate() - today.getDay()); // Domingo
-            const endOfWeek = new Date(today);
-            endOfWeek.setDate(today.getDate() + (6 - today.getDay()));
-            return d >= startOfWeek && d <= endOfWeek;
-        }
+        // --- RENDERIZADORES ---
+        window.renderAgenda = () => {
+            const tbody = document.getElementById('tableAgenda');
+            const searchVal = document.getElementById('searchFilter').value.toLowerCase();
+            const dateInput = document.getElementById('dateFilter').value;
+            const [y, m, d] = dateInput.split('-');
+            const dateFilter = `${d}/${m}`; 
 
-        window.updateFinance = () => {
-            const period = document.getElementById('filterPeriod').value;
-            const pro = document.getElementById('filterPro').value;
-            const serv = document.getElementById('filterService').value;
+            tbody.innerHTML = '';
             
-            const now = new Date();
-            
-            // 1. Filtrar Dados
             const filtered = allAppointments.filter(app => {
-                if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
-                
-                // Filtro Barbeiro/Serviço
-                if (pro !== 'all' && app.pro !== pro) return false;
-                if (serv !== 'all' && !app.service.includes(serv)) return false;
+                const matchDate = app.date === dateFilter;
+                const matchSearch = (app.clientName || '').toLowerCase().includes(searchVal);
+                return matchDate && matchSearch;
+            }).sort((a,b) => a.time.localeCompare(b.time));
 
-                // Filtro Data (Usando Timestamp ISO)
-                if (!app.timestamp) return false; // Segurança
-                const appDate = new Date(app.timestamp);
-
-                if (period === 'today') return isSameDay(appDate, now);
-                if (period === 'week') return isSameWeek(appDate);
-                if (period === 'month') return isSameMonth(appDate, now);
-                if (period === 'year') return isSameYear(appDate, now);
-                
-                return true; // All
-            });
-
-            // 2. Calcular KPIs
-            let total = 0;
-            const statsBarber = {};
-            const statsService = {};
+            if(filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--accent)">Sem agendamentos para esta data.</td></tr>';
+                return;
+            }
 
             filtered.forEach(app => {
-                let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
-                if(isNaN(price)) price = 0;
-                total += price;
+                const isBlock = app.service === 'BLOQUEIO';
+                const stClass = isBlock ? 'st-bloqueado' : (app.status === 'confirmado' ? 'st-confirmed' : 'st-pendente');
+                const rowStyle = isBlock ? 'opacity:0.7; background:rgba(231,76,60,0.05);' : '';
 
-                // Stats para Gráficos
-                statsBarber[app.pro] = (statsBarber[app.pro] || 0) + price;
-                
-                // Stats Serviço (Simplificado: Pega primeira palavra "Corte" de "Corte (R$ 35)")
-                const sName = app.service.split('(')[0].trim();
-                statsService[sName] = (statsService[sName] || 0) + price;
+                const tr = document.createElement('tr');
+                tr.style = rowStyle;
+                tr.innerHTML = `
+                    <td style="font-weight:700; color:var(--highlight)">${app.time}</td>
+                    <td>
+                        <div style="font-weight:600;">${isBlock ? '🔒 BLOQUEIO' : (app.clientName || 'Cliente Web')}</div>
+                        ${app.clientPhone ? `<small style="color:var(--accent)">${app.clientPhone}</small>` : ''}
+                    </td>
+                    <td>${app.service}</td>
+                    <td>${app.pro}</td>
+                    <td><span class="status-badge ${stClass}">${isBlock ? 'BLOQ' : app.status}</span></td>
+                    <td>
+                        ${!isBlock && app.status !== 'confirmado' ? 
+                            `<button class="action-btn" title="Confirmar" onclick="window.setStatus('${app.id}','confirmado')"><i class="fas fa-check" style="color:var(--success)"></i></button>` : ''}
+                        <button class="action-btn" title="Editar" onclick="window.editApp('${app.id}')"><i class="fas fa-edit" style="color:var(--info)"></i></button>
+                        <button class="action-btn" title="Excluir" onclick="window.delApp('${app.id}')"><i class="fas fa-trash" style="color:var(--danger)"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
             });
-
-            document.getElementById('finTotal').innerText = `R$ ${total.toFixed(2)}`;
-            document.getElementById('finCount').innerText = filtered.length;
-            document.getElementById('finTicket').innerText = filtered.length ? `R$ ${(total/filtered.length).toFixed(2)}` : 'R$ 0,00';
-
-            updateCharts(statsBarber, statsService);
         };
 
-        function updateCharts(barberData, serviceData) {
-            const ctxBar = document.getElementById('barChart').getContext('2d');
-            const ctxPie = document.getElementById('pieChart').getContext('2d');
-
-            // 1. Bar Chart (Barbeiros)
-            if (chartBar) chartBar.destroy();
-            chartBar = new Chart(ctxBar, {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(barberData),
-                    datasets: [{
-                        label: 'Faturamento (R$)',
-                        data: Object.values(barberData),
-                        backgroundColor: ['#2ecc71', '#3498db', '#9b59b6', '#f1c40f'],
-                        borderRadius: 4
-                    }]
-                },
-                options: { 
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, grid: { color: '#333' } }, x: { grid: { display: false } } }
-                }
+        window.renderTeam = () => {
+            const container = document.getElementById('teamContainer');
+            container.innerHTML = '';
+            allBarbers.forEach(b => {
+                const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
+                container.innerHTML += `
+                    <div class="team-card">
+                        <div class="team-actions">
+                            <i class="fas fa-edit btn-icon-team" onclick="window.openBarberModal('${b.id}')"></i>
+                            <i class="fas fa-times btn-del-team" onclick="window.delBarber('${b.id}')"></i>
+                        </div>
+                        <img src="${photo}" class="team-avatar">
+                        <h3 style="color:var(--highlight)">${b.name}</h3>
+                    </div>`;
             });
+        };
 
-            // 2. Doughnut Chart (Serviços)
-            if (chartPie) chartPie.destroy();
-            chartPie = new Chart(ctxPie, {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(serviceData),
-                    datasets: [{
-                        data: Object.values(serviceData),
-                        backgroundColor: ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { position: 'right', labels: { color: '#ccc', font: { size: 10 } } } }
-                }
-            });
-        }
-
-        // --- OUTROS ---
-        function renderAgenda() {
-            const tbody = document.getElementById('tableAgenda');
-            tbody.innerHTML = '';
-            let todayC = 0, pend = 0, conf = 0;
-            const nowStr = new Date().toLocaleDateString('pt-BR').slice(0,5); // "15/02"
-
-            allAppointments.forEach(app => {
-                if(app.status === 'pendente') pend++;
-                if(app.status === 'confirmado') conf++;
-                if(app.date === nowStr) todayC++;
-
-                const isBlock = app.service === 'BLOQUEIO';
-                const stClass = isBlock ? 'st-blocked' : (app.status === 'confirmado' ? 'st-confirmed' : 'st-pending');
-                
-                tbody.innerHTML += `
-                    <tr style="${isBlock ? 'opacity:0.6' : ''}">
-                        <td>${app.date}</td>
-                        <td style="color:var(--highlight); font-weight:700;">${app.time}</td>
-                        <td>${isBlock ? '🔒' : (app.clientName || 'Web')}</td>
-                        <td>${app.service}</td>
-                        <td>${app.pro}</td>
-                        <td><span class="status-badge ${stClass}">${isBlock ? 'BLOQUEIO' : app.status}</span></td>
-                        <td>
-                            ${!isBlock && app.status!=='confirmado' ? `<button class="action-btn" onclick="window.setStatus('${app.id}','confirmado')"><i class="fas fa-check" style="color:var(--success)"></i></button>`:''}
-                            <button class="action-btn" onclick="window.delApp('${app.id}')"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>`;
-            });
-            document.getElementById('todayCount').innerText = todayC;
-            document.getElementById('pendingCount').innerText = pend;
-            document.getElementById('confirmedCount').innerText = conf;
-        }
-
-        function generateClientReport() {
+        window.generateClientReport = () => {
             const map = {};
             allAppointments.forEach(app => {
                 if(app.service === 'BLOQUEIO') return;
@@ -445,7 +369,7 @@
                 if(!map[key]) map[key] = { name: app.clientName||'Web', phone: app.clientPhone||'-', district: app.clientDistrict||'-', visits:0, total:0 };
                 map[key].visits++;
                 let price = parseFloat((app.price||'0').replace(/[^0-9,.]/g, '').replace(',', '.'));
-                if(app.status === 'confirmado' && !isNaN(price)) map[key].total += price;
+                if(app.status==='confirmado' && !isNaN(price)) map[key].total += price;
             });
             const tbody = document.getElementById('tableClients');
             tbody.innerHTML = '';
@@ -454,54 +378,168 @@
             });
         }
 
-        // MODALS & HELPERS
-        window.openModal = (type) => {
-            document.getElementById('modalOverlay').style.display = 'flex';
-            const content = document.getElementById('modalFormContent');
-            document.getElementById('modalTitle').innerText = type === 'bloqueio' ? 'Bloquear Horário' : 'Novo Agendamento';
+        // --- MODAL BARBEIRO (EQUIPE) ---
+        window.openBarberModal = (id) => {
+            document.getElementById('modalBarber').style.display = 'flex';
+            document.getElementById('barberId').value = id || '';
+            document.getElementById('barberModalTitle').innerText = id ? 'Editar Profissional' : 'Novo Profissional';
             
-            let proOptions = '';
-            allBarbers.forEach(b => proOptions += `<option value="${b.name}">${b.name}</option>`);
-
-            if(type === 'bloqueio') {
-                content.innerHTML = `<input type="hidden" id="entryType" value="bloqueio"><select id="newPro" class="login-input">${proOptions}</select><input type="text" id="newDate" class="login-input" placeholder="Data (DD/MM)"><input type="text" id="newTime" class="login-input" placeholder="Hora (HH:MM)">`;
+            if(id) {
+                const b = allBarbers.find(x => x.id === id);
+                document.getElementById('barberName').value = b.name;
+                document.getElementById('barberPhoto').value = b.photo || '';
             } else {
-                content.innerHTML = `
-                    <input type="hidden" id="entryType" value="manual">
-                    <input type="text" id="newClient" class="login-input" placeholder="Nome">
-                    <input type="text" id="newPhone" class="login-input" placeholder="Telefone">
-                    <input type="text" id="newDistrict" class="login-input" placeholder="Bairro">
-                    <select id="newService" class="login-input"><option value="Corte">Corte (R$ 35)</option><option value="Barba">Barba (R$ 30)</option><option value="Combo">Combo (R$ 60)</option></select>
-                    <select id="newPro" class="login-input">${proOptions}</select>
-                    <input type="text" id="newDate" class="login-input" placeholder="Data (DD/MM)">
-                    <input type="text" id="newTime" class="login-input" placeholder="Hora (HH:MM)">
-                    <input type="text" id="newPrice" class="login-input" placeholder="Valor (R$)">`;
+                document.getElementById('barberName').value = '';
+                document.getElementById('barberPhoto').value = '';
             }
         };
-        window.closeModal = () => document.getElementById('modalOverlay').style.display = 'none';
-        
-        window.saveData = async () => {
+
+        window.saveBarberData = async () => {
+            const id = document.getElementById('barberId').value;
+            const name = document.getElementById('barberName').value;
+            const photo = document.getElementById('barberPhoto').value;
+            if(!name) return alert("Nome obrigatório");
+
+            const payload = { name, photo };
+            if(id) {
+                await updateDoc(doc(db, "barbers", id), payload);
+            } else {
+                await addDoc(collection(db, "barbers"), payload);
+            }
+            window.closeModal('modalBarber');
+        };
+
+        window.delBarber = async (id) => { if(confirm("Remover?")) await deleteDoc(doc(db, "barbers", id)); };
+
+        // --- MODAL AGENDAMENTO / BLOQUEIO ---
+        window.openAppModal = (type) => {
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = '';
+            document.getElementById('modalAppTitle').innerText = type === 'bloqueio' ? 'Bloquear Horário' : 'Novo Agendamento';
+            document.getElementById('entryType').value = type;
+            
+            // Default Date Today
+            const today = new Date();
+            const d = String(today.getDate()).padStart(2, '0');
+            const m = String(today.getMonth() + 1).padStart(2, '0');
+            document.getElementById('newDate').value = `${d}/${m}`;
+            
+            toggleBlockMode();
+        };
+
+        window.editApp = (id) => {
+            const app = allAppointments.find(a => a.id === id);
+            if(!app) return;
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = id;
+            document.getElementById('modalAppTitle').innerText = 'Editar';
+            const isBlock = app.service === 'BLOQUEIO';
+            document.getElementById('entryType').value = isBlock ? 'bloqueio' : 'agendamento';
+            
+            toggleBlockMode();
+            
+            document.getElementById('newPro').value = app.pro;
+            document.getElementById('newDate').value = app.date;
+            document.getElementById('timeStart').value = app.time; // Usa timeStart como padrão
+            
+            if(!isBlock) {
+                document.getElementById('newClient').value = app.clientName;
+                document.getElementById('newPhone').value = app.clientPhone;
+                document.getElementById('newService').value = app.service;
+                document.getElementById('newPrice').value = app.price;
+            }
+        };
+
+        window.toggleBlockMode = () => {
+            const type = document.getElementById('entryType').value;
+            const isBlock = type === 'bloqueio';
+            
+            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
+            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
+            
+            // Se for bloqueio, habilita lógica de range
+            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('fullDayCheck').checked = false;
+            toggleTimeInputs();
+        };
+
+        window.toggleTimeInputs = () => {
+            const fullDay = document.getElementById('fullDayCheck').checked;
+            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
+            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
+        };
+
+        window.saveAppointmentData = async () => {
+            const id = document.getElementById('appId').value;
             const type = document.getElementById('entryType').value;
             const pro = document.getElementById('newPro').value;
             const date = document.getElementById('newDate').value;
-            const time = document.getElementById('newTime').value;
-            if(!date || !time) return alert("Preencha data e hora");
+            
+            if(!date) return alert("Data obrigatória");
 
-            if(type === 'bloqueio') {
-                await addDoc(collection(db, "agendamentos"), { service: 'BLOQUEIO', price: 'R$ 0', pro, date, time, status: 'bloqueado', timestamp: new Date().toISOString() });
+            if (type === 'bloqueio') {
+                const fullDay = document.getElementById('fullDayCheck').checked;
+                let startH = 9, endH = 19;
+
+                if (!fullDay) {
+                    const tStart = document.getElementById('timeStart').value; // Ex: 14:00
+                    const tEnd = document.getElementById('timeEnd').value;     // Ex: 16:00
+                    if(!tStart || !tEnd) return alert("Defina o horário inicial e final");
+                    
+                    startH = parseInt(tStart.split(':')[0]);
+                    endH = parseInt(tEnd.split(':')[0]);
+                }
+
+                // LOOP DE BLOQUEIO (CRIA VÁRIOS REGISTROS)
+                // Nota: Edição de bloqueio em massa é complexa, aqui focamos em Criar.
+                // Se for edição de 1 item, tratamos como simples.
+                
+                const batchPromises = [];
+                for(let h = startH; h < endH; h++) {
+                    const timeStr = (h < 10 ? '0'+h : h) + ':00';
+                    // Verifica se já não existe (opcional, mas bom)
+                    const payload = {
+                        service: 'BLOQUEIO', price: 'R$ 0', pro, date, time: timeStr, 
+                        status: 'bloqueado', timestamp: new Date().toISOString()
+                    };
+                    
+                    // Se for edição de UM item específico, atualiza ele. Se for NOVO bloqueio de range, cria vários.
+                    if(id && !fullDay && startH === endH - 1) {
+                         await updateDoc(doc(db, "agendamentos", id), payload);
+                         break; // Sai do loop
+                    } else {
+                         batchPromises.push(addDoc(collection(db, "agendamentos"), payload));
+                    }
+                }
+                await Promise.all(batchPromises);
+
             } else {
-                const name = document.getElementById('newClient').value;
-                const phone = document.getElementById('newPhone').value;
-                const dist = document.getElementById('newDistrict').value;
-                const serv = document.getElementById('newService').value;
-                const price = document.getElementById('newPrice').value;
-                await addDoc(collection(db, "agendamentos"), { clientName: name, clientPhone: phone, clientDistrict: dist, service: serv, price: "R$ "+price, pro, date, time, status: 'confirmado', origin: 'manual', timestamp: new Date().toISOString() });
+                // Agendamento Normal
+                const time = document.getElementById('timeStart').value;
+                if(!time) return alert("Horário obrigatório");
+                
+                const payload = {
+                    clientName: document.getElementById('newClient').value,
+                    clientPhone: document.getElementById('newPhone').value,
+                    service: document.getElementById('newService').value,
+                    price: "R$ " + document.getElementById('newPrice').value,
+                    pro, date, time, status: 'confirmado', origin: 'manual', timestamp: new Date().toISOString()
+                };
+
+                if(id) await updateDoc(doc(db, "agendamentos", id), payload);
+                else await addDoc(collection(db, "agendamentos"), payload);
             }
-            window.closeModal();
+            window.closeModal('modalApp');
         };
 
-        window.addBarberPrompt = async () => { const n = prompt("Nome:"); if(n) await addDoc(collection(db, "barbers"), {name:n}); };
-        window.delBarber = async (id) => { if(confirm("Remover?")) await deleteDoc(doc(db, "barbers", id)); };
+        // Helpers
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+        window.resetDateFilter = () => { document.getElementById('dateFilter').valueAsDate = new Date(); renderAgenda(); };
+        window.updateBarberSelect = () => {
+            const sel = document.getElementById('newPro');
+            sel.innerHTML = '';
+            allBarbers.forEach(b => sel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
+        };
         window.setStatus = async (id, st) => await updateDoc(doc(db, "agendamentos", id), { status: st });
         window.delApp = async (id) => { if(confirm("Apagar?")) await deleteDoc(doc(db, "agendamentos", id)); };
         
@@ -510,7 +548,6 @@
             document.querySelectorAll('.nav-item').forEach(d => d.classList.remove('active'));
             document.getElementById('view-' + tab).classList.add('active');
             el.classList.add('active');
-            if(tab === 'financeiro') updateFinance();
         };
     </script>
 </body>
