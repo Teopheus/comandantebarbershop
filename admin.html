@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN | Barber Control</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #243b3c;
+            --bg-panel: #1a2b2c;
+            --text-main: #ccd3d5;
+            --highlight: #ffffff;
+            --accent: #89949c;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Manrope', sans-serif; }
+
+        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* SIDEBAR */
+        aside { width: 250px; background-color: var(--bg-panel); border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; padding: 30px; }
+        .admin-logo { font-size: 1.5rem; font-weight: 700; color: var(--highlight); margin-bottom: 50px; letter-spacing: 2px; }
+        .nav-item { padding: 15px; color: var(--accent); cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px; border-radius: 8px; margin-bottom: 5px; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.05); color: var(--highlight); }
+        .logout { margin-top: auto; color: var(--danger); }
+
+        /* MAIN */
+        main { flex: 1; padding: 40px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header h1 { color: var(--highlight); font-size: 2rem; }
+        .date-display { color: var(--accent); font-size: 0.9rem; }
+
+        /* KPI */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .kpi-card { background: var(--bg-panel); padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        .kpi-title { font-size: 0.8rem; color: var(--accent); margin-bottom: 10px; }
+        .kpi-value { font-size: 2rem; font-weight: 700; color: var(--highlight); }
+
+        /* TABLE */
+        .table-container { background: var(--bg-panel); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .table-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .table-title { font-size: 1.2rem; color: var(--highlight); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: var(--accent); font-size: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        
+        .status-badge { padding: 5px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+        .status-pending { background: rgba(241, 196, 15, 0.2); color: var(--warning); }
+        .status-confirmed { background: rgba(46, 204, 113, 0.2); color: var(--success); }
+
+        .action-btn { background: none; border: none; cursor: pointer; color: var(--accent); transition: 0.3s; margin-left: 10px; }
+        .action-btn:hover { color: var(--highlight); }
+        .btn-check:hover { color: var(--success); }
+        .btn-trash:hover { color: var(--danger); }
+
+        .empty-state { text-align: center; padding: 50px; color: var(--accent); display: none; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="admin-logo">BARBER<span style="color:var(--accent)">/ADM</span></div>
+        <nav>
+            <div class="nav-item active"><i class="fas fa-calendar-alt"></i> Agenda</div>
+            <div class="nav-item"><i class="fas fa-users"></i> Clientes</div>
+            <div class="nav-item"><i class="fas fa-chart-line"></i> Financeiro</div>
+            <div class="nav-item"><i class="fas fa-cog"></i> Configurações</div>
+            <div class="nav-item logout" onclick="alert('Funcionalidade de Logout')"><i class="fas fa-sign-out-alt"></i> Sair</div>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="header">
+            <div><h1>Visão Geral</h1><p class="date-display">Gestão em Tempo Real (Firebase)</p></div>
+            <div class="admin-profile"><i class="fas fa-user-circle fa-2x"></i></div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-title">AGENDAMENTOS HOJE</div><div class="kpi-value" id="totalCount">0</div></div>
+            <div class="kpi-card"><div class="kpi-title">FATURAMENTO PREVISTO</div><div class="kpi-value" id="totalRevenue">R$ 0</div></div>
+            <div class="kpi-card"><div class="kpi-title">PENDENTES</div><div class="kpi-value" style="color: var(--warning)" id="pendingCount">0</div></div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header"><div class="table-title">Próximos Clientes</div></div>
+            <table>
+                <thead>
+                    <tr><th>HORÁRIO</th><th>CLIENTE/DATA</th><th>SERVIÇO</th><th>PROFISSIONAL</th><th>VALOR</th><th>STATUS</th><th>AÇÕES</th></tr>
+                </thead>
+                <tbody id="appointmentTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState">
+                <i class="far fa-calendar-times fa-3x" style="margin-bottom:20px; opacity:0.5;"></i>
+                <p>Nenhum agendamento encontrado.</p>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // CONFIGURAÇÃO FIREBASE (FORNECIDA)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
+            authDomain: "barb-premiumcoma.firebaseapp.com",
+            projectId: "barb-premiumcoma",
+            storageBucket: "barb-premiumcoma.firebasestorage.app",
+            messagingSenderId: "252823051220",
+            appId: "1:252823051220:web:4446c2460c612dde0a1441",
+            measurementId: "G-5G7EK3PDWW"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+
+        // ESCUTAR O BANCO EM TEMPO REAL
+        const q = query(collection(db, "agendamentos"), orderBy("timestamp", "desc"));
+        
+        onSnapshot(q, (snapshot) => {
+            const tbody = document.getElementById('appointmentTableBody');
+            const emptyState = document.getElementById('emptyState');
+            let totalRev = 0;
+            let pending = 0;
+            let count = 0;
+
+            tbody.innerHTML = ''; 
+
+            if (snapshot.empty) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                
+                snapshot.forEach((docSnap) => {
+                    const app = docSnap.data();
+                    const id = docSnap.id;
+                    count++;
+
+                    // Parse Preço
+                    let priceNum = 0;
+                    if(app.price) {
+                        priceNum = parseFloat(app.price.replace('R$', '').replace('R$ ', '').replace(',', '.'));
+                    }
+                    
+                    if (!isNaN(priceNum) && app.status === 'confirmado') totalRev += priceNum;
+                    if (app.status === 'pendente') pending++;
+
+                    // Renderizar Linha
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight:700; color:var(--highlight)">${app.time}</td>
+                        <td>
+                            <div style="font-weight:600;">Cliente Web</div>
+                            <div style="font-size:0.75rem; color:var(--accent)">${app.date}</div>
+                        </td>
+                        <td>${app.service}</td>
+                        <td>${app.pro}</td>
+                        <td>${app.price}</td>
+                        <td><span class="status-badge ${app.status === 'confirmado' ? 'status-confirmed' : 'status-pending'}">${app.status}</span></td>
+                        <td>
+                            <button class="action-btn btn-check" onclick="window.atualizarStatus('${id}', 'confirmado')"><i class="fas fa-check"></i></button>
+                            <button class="action-btn btn-trash" onclick="window.deletarPedido('${id}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('totalCount').innerText = count;
+            document.getElementById('pendingCount').innerText = pending;
+            document.getElementById('totalRevenue').innerText = `R$ ${totalRev.toFixed(2)}`;
+        });
+
+        // Funções Globais (no window para o HTML ver)
+        window.atualizarStatus = async (id, novoStatus) => {
+            await updateDoc(doc(db, "agendamentos", id), { status: novoStatus });
+        };
+
+        window.deletarPedido = async (id) => {
+            if(confirm("Cancelar agendamento?")) {
+                await deleteDoc(doc(db, "agendamentos", id));
+            }
+        };
+    </script>
+</body>
+</html>
