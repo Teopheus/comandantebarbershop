@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE BARBER | Agendamento Premium</title>
+    <title>Comandante Barber Shop | ESTILO - TECNICA - ATITUTE</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -23,102 +23,55 @@
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
-        
-        /* USABILIDADE: Cursor nativo em interações */
         .booking-modal, .booking-modal *, button, a, select, input { cursor: auto !important; }
 
         body { background-color: var(--bg-dark); color: var(--text-main); font-family: var(--font-body); overflow-x: hidden; opacity: 0; }
 
-        /* FX */
         .noise-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9000; }
         
         .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: var(--bg-darker); z-index: 30000; display: flex; justify-content: center; align-items: center; color: var(--highlight); }
         .loader-count { font-family: var(--font-display); font-size: 5vw; }
 
-        /* Cursor */
         .cursor { position: fixed; top: 0; left: 0; width: 12px; height: 12px; background: var(--highlight); border-radius: 50%; pointer-events: none; z-index: 20002; mix-blend-mode: exclusion; transform: translate(-50%, -50%); transition: transform 0.1s; }
         .cursor-follower { position: fixed; top: 0; left: 0; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; pointer-events: none; z-index: 20001; transform: translate(-50%, -50%); transition: transform 0.15s, width 0.3s, height 0.3s; }
         body.hovering .cursor-follower { transform: translate(-50%, -50%) scale(2); background: rgba(255,255,255,0.05); border-color: transparent; }
         body:has(.booking-modal:hover) .cursor, body:has(.booking-modal:hover) .cursor-follower { opacity: 0; }
 
-        /* --- MODAL (CORREÇÃO DE SCROLL UNIVERSAL) --- */
-        .booking-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(26, 43, 44, 0.95); backdrop-filter: blur(10px);
-            z-index: 10001; display: flex; justify-content: center; align-items: center;
-            opacity: 0; visibility: hidden;
-            padding: 20px; /* Margem de segurança */
-        }
-
-        .booking-modal {
-            width: 90%; max-width: 500px;
-            background: var(--bg-dark);
-            border: 1px solid var(--highlight);
-            padding: 30px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            
-            /* Lógica Flex para Scroll */
-            max-height: 85vh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            transform: translateY(50px);
-        }
-
-        .modal-header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid rgba(255,255,255,0.1); 
-            padding-bottom: 20px; margin-bottom: 20px;
-            flex-shrink: 0; /* Cabeçalho Fixo */
-        }
-
-        .modal-body {
-            overflow-y: auto; /* Scroll apenas aqui */
-            flex: 1;
-            min-height: 0; /* Fix Firefox */
-            padding-right: 5px;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior: contain; /* Impede scroll do body */
-        }
-        
-        /* Scrollbar estilizada */
+        /* MODAL */
+        .booking-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 43, 44, 0.95); backdrop-filter: blur(10px); z-index: 10001; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; padding: 20px; }
+        .booking-modal { width: 90%; max-width: 500px; background: var(--bg-dark); border: 1px solid var(--highlight); padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); max-height: 85vh; display: flex; flex-direction: column; position: relative; transform: translateY(50px); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 20px; flex-shrink: 0; }
+        .modal-body { overflow-y: auto; flex: 1; min-height: 0; padding-right: 5px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
         .modal-body::-webkit-scrollbar { width: 4px; }
         .modal-body::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
         .modal-body::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
-
         .modal-title { font-family: var(--font-display); font-size: 1.5rem; color: var(--highlight); }
         .close-btn { font-size: 0.8rem; letter-spacing: 2px; cursor: pointer; color: var(--accent); transition: 0.3s; }
         
         .step-label { font-size: 0.7rem; letter-spacing: 2px; color: var(--accent); margin-bottom: 15px; text-transform: uppercase; margin-top: 25px; }
         .step-label:first-child { margin-top: 0; }
-
         .services-grid-modal { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
         .service-chip { padding: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
         .service-chip:hover { border-color: var(--accent); }
         .service-chip.selected { background: var(--selection); color: #fff; border-color: var(--selection); font-weight: 600; }
-
         .pros-grid { display: flex; gap: 15px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 5px; }
         .pro-card { text-align: center; cursor: pointer; opacity: 0.5; transition: 0.3s; flex-shrink: 0; }
         .pro-card.selected, .pro-card:hover { opacity: 1; }
         .pro-img { width: 60px; height: 60px; border-radius: 50%; background-size: cover; margin-bottom: 10px; border: 2px solid transparent; transition: 0.3s; }
         .pro-card.selected .pro-img { border-color: var(--selection); transform: scale(1.1); }
         .pro-name { font-size: 0.8rem; display: block; }
-
         .date-scroller { display: flex; gap: 10px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
         .date-chip { background: rgba(255,255,255,0.05); padding: 10px 0; min-width: 80px; text-align: center; font-size: 0.75rem; cursor: pointer; border: 1px solid transparent; transition: 0.3s; flex-shrink: 0; }
         .date-chip.selected { border-color: var(--selection); background: var(--selection); color: #fff; }
-
         .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
         .time-slot { padding: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
         .time-slot:hover { border-color: var(--accent); }
         .time-slot.selected { background: var(--selection); color: #fff; border-color: var(--selection); }
         .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; pointer-events: none; background: rgba(255,0,0,0.1); border-color: transparent; }
-
         .client-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
         .input-full { grid-column: span 2; }
         .form-input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--accent); color: var(--highlight); border-radius: 4px; font-family: var(--font-body); }
         .form-input::placeholder { color: rgba(255,255,255,0.3); }
-
         .confirm-btn { width: 100%; padding: 18px; background: var(--bg-darker); border: 1px solid var(--highlight); color: var(--highlight); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0; }
         .confirm-btn:hover { background: var(--highlight); color: var(--bg-dark); }
         .confirm-btn.shake { animation: shake 0.5s; border-color: var(--error); color: var(--error); }
@@ -156,24 +109,28 @@
         .service-item:hover .service-name { color: var(--highlight); letter-spacing: 2px; }
         .service-item:hover { transform: translateX(10px); }
 
-        /* INSTAGRAM SECTION */
+        /* INSTAGRAM STYLE */
         .insta-section { position: relative; padding: 100px 5%; border-top: 1px solid rgba(255,255,255,0.05); }
-        .insta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 50px; }
+        .insta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 40px; }
         .insta-item { 
-            height: 300px; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.1); 
-            filter: grayscale(100%); transition: 0.5s; cursor: pointer; position: relative;
+            height: 300px; background-size: cover; background-position: center; 
+            border: 1px solid rgba(255,255,255,0.1); transition: 0.5s; cursor: pointer; position: relative;
+            filter: grayscale(100%);
         }
-        .insta-item:hover { filter: grayscale(0%); transform: scale(0.98); }
+        .insta-item:hover { filter: grayscale(0%); transform: scale(0.98); z-index: 2; }
         .insta-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center;
             opacity: 0; transition: 0.3s;
         }
         .insta-item:hover .insta-overlay { opacity: 1; }
+        
+        .insta-btn-wrap { text-align: center; margin-top: 50px; }
         .btn-insta { 
-            display: inline-block; margin-top: 50px; padding: 15px 40px; 
-            border: 1px solid var(--accent); color: var(--highlight); text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem;
-            transition: 0.3s; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 15px 40px; border: 1px solid var(--accent); color: var(--highlight);
+            text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; text-decoration: none;
+            transition: 0.3s;
         }
         .btn-insta:hover { background: var(--highlight); color: var(--bg-dark); }
 
@@ -193,7 +150,7 @@
             .service-name { font-size: 1.5rem; }
             .cursor, .cursor-follower { display: none; }
             .insta-grid { grid-template-columns: 1fr 1fr; }
-            .insta-item { height: 200px; }
+            .insta-item { height: 180px; }
         }
     </style>
 </head>
@@ -302,24 +259,16 @@
                 <div class="section-line"></div>
             </div>
             
-            <div class="insta-grid">
-                <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=600');">
-                    <div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div>
-                </div>
-                <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1593702295094-aea8c5c13d99?q=80&w=600');">
-                    <div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div>
-                </div>
-                <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1503951914875-befbb71334d7?q=80&w=600');">
-                    <div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div>
-                </div>
-                <div class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1512690459411-b9245aed8ad5?q=80&w=600');">
-                    <div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div>
-                </div>
+            <div class="insta-grid" id="instagram-feed">
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1621605815971-fbc98d665033?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1593702295094-aea8c5c13d99?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1503951914875-befbb71334d7?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
+                <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="insta-item" style="background-image: url('https://images.unsplash.com/photo-1512690459411-b9245aed8ad5?q=80&w=600');"><div class="insta-overlay"><i class="fab fa-instagram fa-2x" style="color:white;"></i></div></a>
             </div>
 
-            <div style="text-align: center;">
+            <div class="insta-btn-wrap">
                 <a href="https://www.instagram.com/comandantebarbershop/" target="_blank" class="btn-insta hover-trigger">
-                    SEGUIR @COMANDANTEBARBERSHOP
+                    <i class="fab fa-instagram"></i> SEGUIR @COMANDANTEBARBERSHOP
                 </a>
             </div>
         </section>
@@ -372,7 +321,7 @@
             } catch (e) { console.error(e); }
         }
 
-        // --- DATES ---
+        // --- DATES & TIMES ---
         function initDateAndTimes() {
             const timeContainer = document.getElementById('time-container');
             let timeHtml = '';
@@ -385,7 +334,6 @@
             const dateContainer = document.getElementById('date-container');
             let dateHtml = '';
             const days = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
-            
             for(let i=0; i<30; i++) {
                 const d = new Date();
                 d.setDate(d.getDate() + i);
@@ -423,7 +371,6 @@
             loadBarbers();
         }
 
-        // Parallax FIX
         gsap.utils.toArray('[data-speed]').forEach(el => {
             gsap.fromTo(el, { yPercent: -15 }, {
                 yPercent: 15, ease: "none",
@@ -582,7 +529,7 @@
                     status: 'pendente', origin: 'web', timestamp: new Date().toISOString()
                 });
 
-                const telefoneBarbearia = "5511999999999"; 
+                const telefoneBarbearia = "5581999152405"; 
                 const texto = `Olá! Fiz um agendamento:\n\n💈 ${serviceName}\n✂️ ${pro}\n📅 ${date} às ${time}\n\n👤 ${clientName}\n📞 ${clientPhone}`;
                 window.open(`https://wa.me/${telefoneBarbearia}?text=${encodeURIComponent(texto)}`, '_blank');
                 
