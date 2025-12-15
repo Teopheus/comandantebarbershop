@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THE BARBER | Agendamento</title>
+    <title>THE BARBER | Agendamento Premium</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@200;300;400;600&display=swap" rel="stylesheet">
@@ -37,6 +37,7 @@
         body.hovering .cursor-follower { transform: translate(-50%, -50%) scale(2); background: rgba(255,255,255,0.05); border-color: transparent; }
         body:has(.booking-modal:hover) .cursor, body:has(.booking-modal:hover) .cursor-follower { opacity: 0; }
 
+        /* Modal */
         .booking-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 43, 44, 0.95); backdrop-filter: blur(10px); z-index: 10001; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; }
         .booking-modal { width: 90%; max-width: 500px; background: var(--bg-dark); border: 1px solid var(--highlight); padding: 40px; transform: translateY(50px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 30px; }
@@ -56,15 +57,17 @@
         .pro-card.selected .pro-img { border-color: var(--selection); transform: scale(1.1); }
         .pro-name { font-size: 0.8rem; display: block; }
 
+        /* Datas Dinâmicas */
         .date-scroller { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
-        .date-chip { background: rgba(255,255,255,0.05); padding: 10px 20px; min-width: 80px; text-align: center; font-size: 0.75rem; cursor: pointer; border: 1px solid transparent; transition: 0.3s; }
+        .date-chip { background: rgba(255,255,255,0.05); padding: 10px 20px; min-width: 90px; text-align: center; font-size: 0.75rem; cursor: pointer; border: 1px solid transparent; transition: 0.3s; }
         .date-chip.selected { border-color: var(--selection); background: var(--selection); color: #fff; }
 
+        /* Horários */
         .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
         .time-slot { padding: 10px; text-align: center; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
         .time-slot:hover { border-color: var(--accent); }
         .time-slot.selected { background: var(--selection); color: #fff; border-color: var(--selection); }
-        .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; pointer-events: none; background: rgba(255,0,0,0.1); border-color: transparent; color: var(--accent); }
+        .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; pointer-events: none; background: rgba(255,0,0,0.1); border-color: transparent; }
 
         .confirm-btn { width: 100%; padding: 18px; background: var(--bg-darker); border: 1px solid var(--highlight); color: var(--highlight); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
         .confirm-btn:hover { background: var(--highlight); color: var(--bg-dark); }
@@ -168,22 +171,12 @@
                 </div>
 
                 <div class="step-label" style="margin-top: 25px;">03. DATA</div>
-                <div class="date-scroller">
-                    <div class="date-chip hover-trigger selected" data-value="14/12">HOJE<br>14 DEZ</div>
-                    <div class="date-chip hover-trigger" data-value="15/12">AMANHÃ<br>15 DEZ</div>
-                    <div class="date-chip hover-trigger" data-value="16/12">SEG<br>16 DEZ</div>
-                    <div class="date-chip hover-trigger" data-value="17/12">TER<br>17 DEZ</div>
-                </div>
+                <div class="date-scroller" id="date-container">
+                    </div>
 
                 <div class="step-label" style="margin-top: 25px;">04. HORÁRIO</div>
-                <div class="time-grid">
-                    <div class="time-slot hover-trigger" data-time="10:00">10:00</div>
-                    <div class="time-slot hover-trigger" data-time="11:00">11:00</div>
-                    <div class="time-slot hover-trigger selected" data-time="14:00">14:00</div>
-                    <div class="time-slot hover-trigger" data-time="15:30">15:30</div>
-                    <div class="time-slot hover-trigger" data-time="16:00">16:00</div>
-                    <div class="time-slot hover-trigger" data-time="18:00">18:00</div>
-                </div>
+                <div class="time-grid" id="time-container">
+                    </div>
 
                 <button class="confirm-btn hover-trigger">CONFIRMAR E SALVAR</button>
             </div>
@@ -227,30 +220,14 @@
         <section class="section-padding services-section">
             <div class="section-header-row"><h2 class="section-label">NOSSOS SERVIÇOS</h2><div class="section-line"></div></div>
             <div class="services-list">
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Corte</span><span class="service-dots"></span><span class="service-price">R$ 35,00</span></div>
-                </div>
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Corte à Máquina</span><span class="service-dots"></span><span class="service-price">R$ 25,00</span></div>
-                </div>
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Barba Completa</span><span class="service-dots"></span><span class="service-price">R$ 30,00</span></div>
-                </div>
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Barboterapia</span><span class="service-dots"></span><span class="service-price">R$ 40,00</span></div>
-                </div>
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Cabelo e Barba</span><span class="service-dots"></span><span class="service-price">R$ 60,00</span></div>
-                </div>
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Acabamento</span><span class="service-dots"></span><span class="service-price">R$ 20,00</span></div>
-                </div>
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Corte Feminino</span><span class="service-dots"></span><span class="service-price">R$ 50,00</span></div>
-                </div>
-                <div class="service-item hover-trigger">
-                    <div class="service-main"><span class="service-name">Design Sobrancelha</span><span class="service-dots"></span><span class="service-price">R$ 15,00</span></div>
-                </div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Corte</span><span class="service-dots"></span><span class="service-price">R$ 35,00</span></div></div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Corte à Máquina</span><span class="service-dots"></span><span class="service-price">R$ 25,00</span></div></div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Barba Completa</span><span class="service-dots"></span><span class="service-price">R$ 30,00</span></div></div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Barboterapia</span><span class="service-dots"></span><span class="service-price">R$ 40,00</span></div></div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Cabelo e Barba</span><span class="service-dots"></span><span class="service-price">R$ 60,00</span></div></div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Acabamento</span><span class="service-dots"></span><span class="service-price">R$ 20,00</span></div></div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Corte Feminino</span><span class="service-dots"></span><span class="service-price">R$ 50,00</span></div></div>
+                <div class="service-item hover-trigger"><div class="service-main"><span class="service-name">Design Sobrancelha</span><span class="service-dots"></span><span class="service-price">R$ 15,00</span></div></div>
             </div>
         </section>
 
@@ -267,16 +244,14 @@
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
         import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
-        // Importações seguras para Vercel (CDNs globais)
         import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
         import ScrollTrigger from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js/+esm";
-        // Lenis via script tag global (alternativa mais estável para erros de build)
+        // Lenis carregado via tag script global para evitar erro de build no Vercel
     </script>
     
     <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
 
     <script type="module">
-        // RE-IMPORTAR O QUE PRECISA NO ESCOPO DO MODULO
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm";
@@ -284,6 +259,7 @@
 
         gsap.registerPlugin(ScrollTrigger);
 
+        // CONFIGURAÇÃO FIREBASE
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -297,18 +273,60 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // --- LENIS INIT ---
+        // --- GERAÇÃO DINÂMICA DE DATAS E HORAS ---
+        function initDateAndTimes() {
+            // 1. Horários (09h - 19h)
+            const timeContainer = document.getElementById('time-container');
+            let timeHtml = '';
+            for(let i=9; i<=19; i++) {
+                const time = (i < 10 ? '0' + i : i) + ':00';
+                timeHtml += `<div class="time-slot hover-trigger" data-time="${time}">${time}</div>`;
+            }
+            timeContainer.innerHTML = timeHtml;
+
+            // 2. Datas (Hoje + 3 dias)
+            const dateContainer = document.getElementById('date-container');
+            let dateHtml = '';
+            const days = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+            
+            for(let i=0; i<4; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() + i);
+                
+                const day = d.getDate().toString().padStart(2, '0');
+                const month = (d.getMonth() + 1).toString().padStart(2, '0');
+                const weekDay = days[d.getDay()];
+                const fullDate = `${day}/${month}`;
+                
+                let label = weekDay;
+                if(i === 0) label = "HOJE";
+                if(i === 1) label = "AMANHÃ";
+
+                // Seleciona o primeiro por padrão
+                const selectedClass = i === 0 ? 'selected' : '';
+                
+                dateHtml += `<div class="date-chip hover-trigger ${selectedClass}" data-value="${fullDate}">${label}<br>${day}</div>`;
+            }
+            dateContainer.innerHTML = dateHtml;
+
+            // Reatribuir eventos de clique após gerar HTML
+            attachClickEvents();
+        }
+
+        // --- LENIS ---
         const lenis = new Lenis({ duration: 1.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smooth: true });
         function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
 
-        // --- LOADER ---
+        // --- UI ---
         const countElement = document.querySelector('.loader-count');
-        let count = 0;
-        const countInterval = setInterval(() => {
-            count++; countElement.textContent = count + '%';
-            if (count === 100) { clearInterval(countInterval); playIntro(); }
-        }, 20);
+        if(countElement) {
+            let count = 0;
+            const countInterval = setInterval(() => {
+                count++; countElement.textContent = count + '%';
+                if (count === 100) { clearInterval(countInterval); playIntro(); }
+            }, 20);
+        }
 
         function playIntro() {
             const tl = gsap.timeline();
@@ -316,15 +334,16 @@
               .to('body', { opacity: 1, duration: 0.1 }, "-=1")
               .from('.hero-title span', { y: 100, opacity: 0, duration: 1, stagger: 0.2, ease: 'power4.out' })
               .to('.scroll-indicator', { opacity: 1, y: 0, duration: 1 }, "-=0.5");
+            
+            // Inicia datas dinâmicas após carregar
+            initDateAndTimes();
         }
 
-        // --- ANIMATIONS ---
         gsap.utils.toArray('[data-speed]').forEach(el => {
             gsap.to(el, { y: (i, target) => ScrollTrigger.maxScroll(window) * target.dataset.speed, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0 } });
         });
         gsap.to('.about-img-wrap', { clipPath: 'inset(0% 0 0 0)', duration: 1.5, ease: 'power4.out', scrollTrigger: { trigger: '.about', start: 'top 70%' } });
 
-        // --- CURSOR ---
         const cursor = document.querySelector('.cursor');
         const follower = document.querySelector('.cursor-follower');
         window.addEventListener('mousemove', (e) => {
@@ -336,13 +355,12 @@
             el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
         });
 
-        // --- CHECK AVAILABILITY ---
+        // --- CHECAR DISPONIBILIDADE ---
         async function checkAvailability() {
             const selectedPro = document.querySelector('.pro-card.selected')?.dataset.pro;
             const selectedDate = document.querySelector('.date-chip.selected')?.dataset.value;
             const timeSlots = document.querySelectorAll('.time-slot');
 
-            // Reset visual
             timeSlots.forEach(slot => {
                 slot.classList.remove('disabled');
                 slot.style.opacity = '1';
@@ -352,11 +370,9 @@
 
             if (!selectedPro || !selectedDate) return;
 
-            // Feedback Loading
             timeSlots.forEach(slot => slot.style.opacity = '0.5');
 
             try {
-                // Consulta: Me dê todos os docs deste Pro nesta Data que NÃO estejam cancelados
                 const q = query(
                     collection(db, "agendamentos"),
                     where("pro", "==", selectedPro),
@@ -368,10 +384,7 @@
                 
                 querySnapshot.forEach((doc) => {
                     const data = doc.data();
-                    // Só bloqueia se não estiver cancelado
-                    if(data.status !== 'cancelado') {
-                        busyTimes.push(data.time);
-                    }
+                    if(data.status !== 'cancelado') busyTimes.push(data.time);
                 });
 
                 timeSlots.forEach(slot => {
@@ -391,44 +404,64 @@
             }
         }
 
-        // --- EVENTS ---
-        
-        // Modal Open/Close
+        // --- RE-ENEXAR EVENTOS ---
+        function attachClickEvents() {
+            // Data
+            document.querySelectorAll('.date-chip').forEach(el => {
+                el.addEventListener('click', function() {
+                    this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                    checkAvailability();
+                });
+            });
+            
+            // Hora
+            document.querySelectorAll('.time-slot').forEach(el => {
+                el.addEventListener('click', function() {
+                    if(this.classList.contains('disabled')) return;
+                    this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            // Pro (que já existe no HTML estático)
+            document.querySelectorAll('.pro-card').forEach(el => {
+                // Remove listeners antigos para evitar duplicação (simplificado)
+                el.replaceWith(el.cloneNode(true));
+            });
+            document.querySelectorAll('.pro-card').forEach(el => {
+                el.addEventListener('click', function() {
+                    this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                    checkAvailability();
+                });
+            });
+
+            // Serviço
+            document.querySelectorAll('.service-chip').forEach(el => {
+                el.addEventListener('click', function() {
+                    this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+        }
+
+        // --- MODAL ---
         const modalOverlay = document.querySelector('.booking-overlay');
         const modalBox = document.querySelector('.booking-modal');
-        
         function openModal() {
             gsap.set(modalOverlay, { visibility: 'visible' });
             gsap.to(modalOverlay, { autoAlpha: 1, duration: 0.4 });
             gsap.to(modalBox, { y: 0, duration: 0.5, ease: 'back.out(1.7)' });
             lenis.stop();
-            checkAvailability(); // Check imediato ao abrir
+            checkAvailability(); // Check inicial (pois 'Hoje' já vem selecionado)
         }
         function closeModal() {
             gsap.to(modalBox, { y: 50, duration: 0.3 });
             gsap.to(modalOverlay, { autoAlpha: 0, duration: 0.3, onComplete: () => { gsap.set(modalOverlay, { visibility: 'hidden' }); lenis.start(); }});
         }
-        
         document.querySelectorAll('.modal-trigger').forEach(btn => btn.addEventListener('click', openModal));
         document.querySelector('.close-btn').addEventListener('click', closeModal);
-
-        // Seleção Pro/Data -> Dispara Check
-        document.querySelectorAll('.pro-card, .date-chip').forEach(el => {
-            el.addEventListener('click', function() {
-                this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
-                this.classList.add('selected');
-                checkAvailability();
-            });
-        });
-
-        // Seleção Serviço/Hora (Sem check)
-        document.querySelectorAll('.service-chip, .time-slot').forEach(el => {
-            el.addEventListener('click', function() {
-                if(this.classList.contains('disabled')) return;
-                this.parentElement.querySelectorAll('.selected').forEach(s => s.classList.remove('selected'));
-                this.classList.add('selected');
-            });
-        });
 
         // --- CONFIRMAR ---
         document.querySelector('.confirm-btn').addEventListener('click', async function() {
@@ -446,16 +479,16 @@
 
             btn.innerText = "VERIFICANDO...";
 
-            // DUPLA CHECAGEM (Evita conflito de último segundo)
+            // DUPLA CHECAGEM
             const q = query(collection(db, "agendamentos"), where("pro", "==", pro), where("date", "==", date), where("time", "==", time));
             const snap = await getDocs(q);
             let isTaken = false;
             snap.forEach(doc => { if(doc.data().status !== 'cancelado') isTaken = true; });
 
             if(isTaken) {
-                alert("Ops! Esse horário acabou de ser reservado. Escolha outro.");
-                btn.innerText = "CONFIRMAR";
+                alert("Ops! Horário acabou de ser ocupado.");
                 checkAvailability();
+                btn.innerText = "CONFIRMAR";
                 return;
             }
 
@@ -472,7 +505,7 @@
                     status: 'pendente', origin: 'web', timestamp: new Date().toISOString()
                 });
 
-                const telefoneBarbearia = "5581999152405"; 
+                const telefoneBarbearia = "5511999999999"; 
                 const texto = `Olá! Fiz um agendamento pelo site:\n💈 ${serviceName}\n✂️ ${pro}\n📅 ${date} às ${time}`;
                 window.open(`https://wa.me/${telefoneBarbearia}?text=${encodeURIComponent(texto)}`, '_blank');
                 
