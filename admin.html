@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADMIN | Barber Control</title>
+    <title>ADMIN | Barber Control Pro</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -22,49 +22,42 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Manrope', sans-serif; }
         body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; }
 
-        /* --- LOGIN SCREEN (NOVO) --- */
-        #loginOverlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-dark); z-index: 9999;
-            display: flex; justify-content: center; align-items: center;
-        }
-        .login-box {
-            background: var(--bg-panel); padding: 40px; border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1); width: 100%; max-width: 400px; text-align: center;
-        }
+        /* --- LOGIN SCREEN --- */
+        #loginOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 9999; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: var(--bg-panel); padding: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); width: 100%; max-width: 400px; text-align: center; }
         .login-logo { font-size: 2rem; font-weight: 700; color: var(--highlight); margin-bottom: 30px; letter-spacing: 2px; }
-        .login-input {
-            width: 100%; padding: 15px; margin-bottom: 15px; background: rgba(255,255,255,0.05);
-            border: 1px solid var(--accent); color: var(--highlight); border-radius: 6px;
-        }
-        .login-btn {
-            width: 100%; padding: 15px; background: var(--highlight); color: var(--bg-dark);
-            font-weight: 700; border: none; border-radius: 6px; cursor: pointer; transition: 0.3s;
-        }
+        .login-input { width: 100%; padding: 15px; margin-bottom: 15px; background: rgba(255,255,255,0.05); border: 1px solid var(--accent); color: var(--highlight); border-radius: 6px; }
+        .login-btn { width: 100%; padding: 15px; background: var(--highlight); color: var(--bg-dark); font-weight: 700; border: none; border-radius: 6px; cursor: pointer; transition: 0.3s; }
         .login-btn:hover { opacity: 0.9; }
         .error-msg { color: var(--danger); font-size: 0.9rem; margin-top: 15px; display: none; }
 
-        /* --- APP CONTENT (Escondido inicialmente) --- */
+        /* --- APP STRUCTURE --- */
         #appContent { display: none; width: 100%; height: 100%; }
-
-        /* SIDEBAR & MAIN (Mesmo estilo anterior) */
         aside { width: 250px; background-color: var(--bg-panel); border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; padding: 30px; }
         .admin-logo { font-size: 1.5rem; font-weight: 700; color: var(--highlight); margin-bottom: 50px; letter-spacing: 2px; }
         .nav-item { padding: 15px; color: var(--accent); cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px; border-radius: 8px; margin-bottom: 5px; }
         .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.05); color: var(--highlight); }
         .logout { margin-top: auto; color: var(--danger); }
-        main { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; }
         
+        main { flex: 1; padding: 40px; overflow-y: auto; position: relative; }
+        
+        /* VIEWS (Abas) */
+        .view-section { display: none; animation: fadeIn 0.3s; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
         .header h1 { color: var(--highlight); font-size: 2rem; }
-        .date-display { color: var(--accent); font-size: 0.9rem; }
+        .btn-new { background: var(--success); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .btn-new:hover { opacity: 0.9; }
+
+        /* KPI & TABLE */
         .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
         .kpi-card { background: var(--bg-panel); padding: 25px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
         .kpi-title { font-size: 0.8rem; color: var(--accent); margin-bottom: 10px; }
         .kpi-value { font-size: 2rem; font-weight: 700; color: var(--highlight); }
+
         .table-container { background: var(--bg-panel); border-radius: 12px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); }
-        .table-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
-        .table-title { font-size: 1.2rem; color: var(--highlight); }
         table { width: 100%; border-collapse: collapse; }
         th { text-align: left; padding: 15px; color: var(--accent); font-size: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
         td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
@@ -74,6 +67,14 @@
         .action-btn { background: none; border: none; cursor: pointer; color: var(--accent); transition: 0.3s; margin-left: 10px; }
         .action-btn:hover { color: var(--highlight); }
         .empty-state { text-align: center; padding: 50px; color: var(--accent); display: none; }
+
+        /* MODAL ADICIONAR MANUAL */
+        #manualAddModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; display: none; justify-content: center; align-items: center; }
+        .modal-box { background: var(--bg-dark); padding: 30px; border-radius: 12px; width: 90%; max-width: 400px; border: 1px solid var(--accent); }
+        .modal-box h3 { color: var(--highlight); margin-bottom: 20px; }
+        .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 15px; background: var(--bg-panel); border: 1px solid var(--accent); color: var(--highlight); border-radius: 4px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-cancel { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 10px 20px; border-radius: 4px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -88,50 +89,79 @@
         </div>
     </div>
 
+    <div id="manualAddModal">
+        <div class="modal-box">
+            <h3>Novo Agendamento (Balcão)</h3>
+            <input type="text" id="newClientName" placeholder="Nome do Cliente">
+            <select id="newService">
+                <option value="Corte">Corte (R$ 35)</option>
+                <option value="Barba">Barba (R$ 30)</option>
+                <option value="Combo">Combo (R$ 60)</option>
+            </select>
+            <select id="newPro">
+                <option value="Alex">Alex</option>
+                <option value="Bruno">Bruno</option>
+                <option value="Dan">Dan</option>
+            </select>
+            <input type="text" id="newDate" placeholder="Data (Ex: Hoje, 15/12)">
+            <input type="text" id="newTime" placeholder="Horário (Ex: 14:00)">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeAddModal()">Cancelar</button>
+                <button class="login-btn" style="width: auto;" onclick="saveManualAppointment()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="appContent">
         <aside>
             <div class="admin-logo">BARBER<span style="color:var(--accent)">/ADM</span></div>
             <nav>
-                <div class="nav-item active"><i class="fas fa-calendar-alt"></i> Agenda</div>
-                <div class="nav-item"><i class="fas fa-users"></i> Clientes</div>
-                <div class="nav-item"><i class="fas fa-chart-line"></i> Financeiro</div>
+                <div class="nav-item active" onclick="switchTab('agenda', this)"><i class="fas fa-calendar-alt"></i> Agenda</div>
+                <div class="nav-item" onclick="switchTab('financeiro', this)"><i class="fas fa-chart-line"></i> Financeiro</div>
                 <div class="nav-item logout" id="btnLogout"><i class="fas fa-sign-out-alt"></i> Sair</div>
             </nav>
         </aside>
 
         <main>
-            <div class="header">
-                <div><h1>Visão Geral</h1><p class="date-display">Sistema Seguro (Firebase Auth)</p></div>
-                <div class="admin-profile"><i class="fas fa-user-circle fa-2x"></i></div>
+            <div id="tab-agenda" class="view-section active">
+                <div class="header">
+                    <div><h1>Agenda</h1><p class="date-display">Gestão em Tempo Real</p></div>
+                    <button class="btn-new" onclick="openAddModal()"><i class="fas fa-plus"></i> Novo Agendamento</button>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-title">TOTAL HOJE</div><div class="kpi-value" id="totalCount">0</div></div>
+                    <div class="kpi-card"><div class="kpi-title">FATURAMENTO</div><div class="kpi-value" id="totalRevenue">R$ 0</div></div>
+                    <div class="kpi-card"><div class="kpi-title">PENDENTES</div><div class="kpi-value" style="color: var(--warning)" id="pendingCount">0</div></div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header"><div class="table-title">Próximos Clientes</div></div>
+                    <table>
+                        <thead><tr><th>HORÁRIO</th><th>CLIENTE</th><th>SERVIÇO</th><th>PRO</th><th>VALOR</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
+                        <tbody id="appointmentTableBody"></tbody>
+                    </table>
+                    <div class="empty-state" id="emptyState"><p>Nenhum agendamento encontrado.</p></div>
+                </div>
             </div>
 
-            <div class="kpi-grid">
-                <div class="kpi-card"><div class="kpi-title">AGENDAMENTOS HOJE</div><div class="kpi-value" id="totalCount">0</div></div>
-                <div class="kpi-card"><div class="kpi-title">FATURAMENTO PREVISTO</div><div class="kpi-value" id="totalRevenue">R$ 0</div></div>
-                <div class="kpi-card"><div class="kpi-title">PENDENTES</div><div class="kpi-value" style="color: var(--warning)" id="pendingCount">0</div></div>
-            </div>
-
-            <div class="table-container">
-                <div class="table-header"><div class="table-title">Próximos Clientes</div></div>
-                <table>
-                    <thead>
-                        <tr><th>HORÁRIO</th><th>CLIENTE/DATA</th><th>SERVIÇO</th><th>PROFISSIONAL</th><th>VALOR</th><th>STATUS</th><th>AÇÕES</th></tr>
-                    </thead>
-                    <tbody id="appointmentTableBody"></tbody>
-                </table>
-                <div class="empty-state" id="emptyState">
-                    <i class="far fa-calendar-times fa-3x" style="margin-bottom:20px; opacity:0.5;"></i>
-                    <p>Nenhum agendamento encontrado.</p>
+            <div id="tab-financeiro" class="view-section">
+                <div class="header">
+                    <div><h1>Financeiro</h1><p class="date-display">Resumo de Caixa</p></div>
+                </div>
+                <div class="table-container">
+                    <div class="table-header"><div class="table-title">Histórico de Faturamento</div></div>
+                    <p style="color:var(--accent); padding:20px;">O faturamento total calculado com base nos agendamentos "Confirmados" é:</p>
+                    <h2 style="color:var(--success); padding:0 20px; font-size:3rem;" id="financeDisplay">R$ 0,00</h2>
                 </div>
             </div>
         </main>
     </div>
 
     <script type="module">
-        // Importações Oficiais
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         // SUA CONFIGURAÇÃO
         const firebaseConfig = {
@@ -148,57 +178,35 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // --- LÓGICA DE AUTENTICAÇÃO ---
-        
-        // 1. Verificar se já está logado ao carregar
+        // --- AUTH ---
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                // Usuário logado: Esconde Login, Mostra Painel e Carrega Dados
                 document.getElementById('loginOverlay').style.display = 'none';
                 document.getElementById('appContent').style.display = 'flex';
                 iniciarSistema();
             } else {
-                // Não logado: Mostra Login, Esconde Painel
                 document.getElementById('loginOverlay').style.display = 'flex';
                 document.getElementById('appContent').style.display = 'none';
             }
         });
 
-        // 2. Botão de Login
         document.getElementById('btnLogin').addEventListener('click', () => {
             const email = document.getElementById('emailInput').value;
             const pass = document.getElementById('passInput').value;
-            const errorMsg = document.getElementById('loginError');
             const btn = document.getElementById('btnLogin');
-
             btn.innerText = "VERIFICANDO...";
-
             signInWithEmailAndPassword(auth, email, pass)
-                .then((userCredential) => {
-                    // Sucesso: O onAuthStateChanged vai lidar com a troca de tela
-                    errorMsg.style.display = 'none';
-                })
                 .catch((error) => {
-                    btn.innerText = "ENTRAR NO SISTEMA";
-                    errorMsg.style.display = 'block';
-                    console.error(error.code);
-                    if(error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
-                        errorMsg.innerText = "E-mail ou senha inválidos.";
-                    } else {
-                        errorMsg.innerText = "Erro ao conectar: " + error.code;
-                    }
+                    btn.innerText = "ENTRAR";
+                    document.getElementById('loginError').style.display = 'block';
                 });
         });
 
-        // 3. Botão Logout
         document.getElementById('btnLogout').addEventListener('click', () => {
-            signOut(auth).then(() => {
-                window.location.reload();
-            });
+            signOut(auth).then(() => window.location.reload());
         });
 
-
-        // --- LÓGICA DO SISTEMA (Só roda se logado) ---
+        // --- SISTEMA ---
         function iniciarSistema() {
             const q = query(collection(db, "agendamentos"), orderBy("timestamp", "desc"));
             
@@ -221,22 +229,29 @@
                         const id = docSnap.id;
                         count++;
 
-                        let priceNum = 0;
-                        if(app.price) priceNum = parseFloat(app.price.replace(/[^0-9,]/g, '').replace(',', '.'));
+                        // Tratamento de Preço
+                        let priceVal = app.price || "0";
+                        // Se vier limpo "35", adiciona R$
+                        if (!priceVal.includes('R$')) priceVal = "R$ " + priceVal;
                         
+                        let priceNum = parseFloat(priceVal.replace('R$', '').replace('R$ ', '').replace(',', '.'));
                         if (!isNaN(priceNum) && app.status === 'confirmado') totalRev += priceNum;
                         if (app.status === 'pendente') pending++;
+
+                        // Identificar Origem (Site ou Balcão)
+                        const clientName = app.clientName ? app.clientName : "Cliente Site";
+                        const originTag = app.origin === 'manual' ? '<span style="font-size:0.6rem; background:#555; padding:2px 5px; border-radius:4px;">BALCÃO</span>' : '';
 
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
                             <td style="font-weight:700; color:var(--highlight)">${app.time}</td>
                             <td>
-                                <div style="font-weight:600;">Cliente Web</div>
+                                <div style="font-weight:600;">${clientName} ${originTag}</div>
                                 <div style="font-size:0.75rem; color:var(--accent)">${app.date}</div>
                             </td>
                             <td>${app.service}</td>
                             <td>${app.pro}</td>
-                            <td>${app.price}</td>
+                            <td>${priceVal}</td>
                             <td><span class="status-badge ${app.status === 'confirmado' ? 'status-confirmed' : 'status-pending'}">${app.status}</span></td>
                             <td>
                                 <button class="action-btn btn-check" onclick="window.atualizarStatus('${id}', 'confirmado')"><i class="fas fa-check"></i></button>
@@ -247,21 +262,56 @@
                     });
                 }
 
+                // Update KPIs
                 document.getElementById('totalCount').innerText = count;
                 document.getElementById('pendingCount').innerText = pending;
                 document.getElementById('totalRevenue').innerText = `R$ ${totalRev.toFixed(2)}`;
+                document.getElementById('financeDisplay').innerText = `R$ ${totalRev.toFixed(2)}`;
             });
         }
 
-        // Funções Globais
-        window.atualizarStatus = async (id, novoStatus) => {
-            await updateDoc(doc(db, "agendamentos", id), { status: novoStatus });
+        // --- FUNÇÕES GLOBAIS (MODAL MANUAL) ---
+        window.openAddModal = () => { document.getElementById('manualAddModal').style.display = 'flex'; }
+        window.closeAddModal = () => { document.getElementById('manualAddModal').style.display = 'none'; }
+
+        window.saveManualAppointment = async () => {
+            const name = document.getElementById('newClientName').value;
+            const serviceFull = document.getElementById('newService').value; // Ex: "Corte" (value simples)
+            const pro = document.getElementById('newPro').value;
+            const date = document.getElementById('newDate').value;
+            const time = document.getElementById('newTime').value;
+
+            // Preços Hardcoded para o Manual (Simplificado)
+            let price = "0,00";
+            if(serviceFull.includes("Corte")) price = "35,00";
+            if(serviceFull.includes("Barba")) price = "30,00";
+            if(serviceFull.includes("Combo")) price = "60,00";
+
+            if(!name || !date || !time) { alert("Preencha todos os campos"); return; }
+
+            await addDoc(collection(db, "agendamentos"), {
+                clientName: name,
+                service: serviceFull,
+                price: "R$ " + price,
+                pro: pro,
+                date: date,
+                time: time,
+                status: 'confirmado', // Balcão já entra confirmado
+                origin: 'manual',
+                timestamp: new Date().toISOString()
+            });
+            window.closeAddModal();
         };
 
-        window.deletarPedido = async (id) => {
-            if(confirm("Cancelar agendamento?")) {
-                await deleteDoc(doc(db, "agendamentos", id));
-            }
+        window.atualizarStatus = async (id, novoStatus) => { await updateDoc(doc(db, "agendamentos", id), { status: novoStatus }); };
+        window.deletarPedido = async (id) => { if(confirm("Apagar?")) await deleteDoc(doc(db, "agendamentos", id)); };
+
+        // TAB NAVIGATION
+        window.switchTab = (tabName, btn) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btn.classList.add('active');
         };
     </script>
 </body>
