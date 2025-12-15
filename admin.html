@@ -20,13 +20,41 @@
             --danger: #e74c3c;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Manrope', sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; }
+
+        /* --- LOGIN SCREEN (NOVO) --- */
+        #loginOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .login-box {
+            background: var(--bg-panel); padding: 40px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1); width: 100%; max-width: 400px; text-align: center;
+        }
+        .login-logo { font-size: 2rem; font-weight: 700; color: var(--highlight); margin-bottom: 30px; letter-spacing: 2px; }
+        .login-input {
+            width: 100%; padding: 15px; margin-bottom: 15px; background: rgba(255,255,255,0.05);
+            border: 1px solid var(--accent); color: var(--highlight); border-radius: 6px;
+        }
+        .login-btn {
+            width: 100%; padding: 15px; background: var(--highlight); color: var(--bg-dark);
+            font-weight: 700; border: none; border-radius: 6px; cursor: pointer; transition: 0.3s;
+        }
+        .login-btn:hover { opacity: 0.9; }
+        .error-msg { color: var(--danger); font-size: 0.9rem; margin-top: 15px; display: none; }
+
+        /* --- APP CONTENT (Escondido inicialmente) --- */
+        #appContent { display: none; width: 100%; height: 100%; }
+
+        /* SIDEBAR & MAIN (Mesmo estilo anterior) */
         aside { width: 250px; background-color: var(--bg-panel); border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; padding: 30px; }
         .admin-logo { font-size: 1.5rem; font-weight: 700; color: var(--highlight); margin-bottom: 50px; letter-spacing: 2px; }
         .nav-item { padding: 15px; color: var(--accent); cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 10px; border-radius: 8px; margin-bottom: 5px; }
         .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.05); color: var(--highlight); }
         .logout { margin-top: auto; color: var(--danger); }
-        main { flex: 1; padding: 40px; overflow-y: auto; }
+        main { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; }
+        
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
         .header h1 { color: var(--highlight); font-size: 2rem; }
         .date-display { color: var(--accent); font-size: 0.9rem; }
@@ -50,49 +78,62 @@
 </head>
 <body>
 
-    <aside>
-        <div class="admin-logo">BARBER<span style="color:var(--accent)">/ADM</span></div>
-        <nav>
-            <div class="nav-item active"><i class="fas fa-calendar-alt"></i> Agenda</div>
-            <div class="nav-item"><i class="fas fa-users"></i> Clientes</div>
-            <div class="nav-item"><i class="fas fa-chart-line"></i> Financeiro</div>
-            <div class="nav-item logout" onclick="alert('Funcionalidade de Logout')"><i class="fas fa-sign-out-alt"></i> Sair</div>
-        </nav>
-    </aside>
-
-    <main>
-        <div class="header">
-            <div><h1>Visão Geral</h1><p class="date-display">Gestão em Tempo Real (Firebase)</p></div>
-            <div class="admin-profile"><i class="fas fa-user-circle fa-2x"></i></div>
+    <div id="loginOverlay">
+        <div class="login-box">
+            <div class="login-logo">BARBER<span style="color:var(--accent)">/ADM</span></div>
+            <input type="email" id="emailInput" class="login-input" placeholder="E-mail de Acesso">
+            <input type="password" id="passInput" class="login-input" placeholder="Senha">
+            <button id="btnLogin" class="login-btn">ENTRAR NO SISTEMA</button>
+            <p id="loginError" class="error-msg">E-mail ou senha incorretos.</p>
         </div>
+    </div>
 
-        <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-title">AGENDAMENTOS HOJE</div><div class="kpi-value" id="totalCount">0</div></div>
-            <div class="kpi-card"><div class="kpi-title">FATURAMENTO PREVISTO</div><div class="kpi-value" id="totalRevenue">R$ 0</div></div>
-            <div class="kpi-card"><div class="kpi-title">PENDENTES</div><div class="kpi-value" style="color: var(--warning)" id="pendingCount">0</div></div>
-        </div>
+    <div id="appContent">
+        <aside>
+            <div class="admin-logo">BARBER<span style="color:var(--accent)">/ADM</span></div>
+            <nav>
+                <div class="nav-item active"><i class="fas fa-calendar-alt"></i> Agenda</div>
+                <div class="nav-item"><i class="fas fa-users"></i> Clientes</div>
+                <div class="nav-item"><i class="fas fa-chart-line"></i> Financeiro</div>
+                <div class="nav-item logout" id="btnLogout"><i class="fas fa-sign-out-alt"></i> Sair</div>
+            </nav>
+        </aside>
 
-        <div class="table-container">
-            <div class="table-header"><div class="table-title">Próximos Clientes</div></div>
-            <table>
-                <thead>
-                    <tr><th>HORÁRIO</th><th>CLIENTE/DATA</th><th>SERVIÇO</th><th>PROFISSIONAL</th><th>VALOR</th><th>STATUS</th><th>AÇÕES</th></tr>
-                </thead>
-                <tbody id="appointmentTableBody"></tbody>
-            </table>
-            <div class="empty-state" id="emptyState">
-                <i class="far fa-calendar-times fa-3x" style="margin-bottom:20px; opacity:0.5;"></i>
-                <p>Nenhum agendamento encontrado.</p>
+        <main>
+            <div class="header">
+                <div><h1>Visão Geral</h1><p class="date-display">Sistema Seguro (Firebase Auth)</p></div>
+                <div class="admin-profile"><i class="fas fa-user-circle fa-2x"></i></div>
             </div>
-        </div>
-    </main>
+
+            <div class="kpi-grid">
+                <div class="kpi-card"><div class="kpi-title">AGENDAMENTOS HOJE</div><div class="kpi-value" id="totalCount">0</div></div>
+                <div class="kpi-card"><div class="kpi-title">FATURAMENTO PREVISTO</div><div class="kpi-value" id="totalRevenue">R$ 0</div></div>
+                <div class="kpi-card"><div class="kpi-title">PENDENTES</div><div class="kpi-value" style="color: var(--warning)" id="pendingCount">0</div></div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header"><div class="table-title">Próximos Clientes</div></div>
+                <table>
+                    <thead>
+                        <tr><th>HORÁRIO</th><th>CLIENTE/DATA</th><th>SERVIÇO</th><th>PROFISSIONAL</th><th>VALOR</th><th>STATUS</th><th>AÇÕES</th></tr>
+                    </thead>
+                    <tbody id="appointmentTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="emptyState">
+                    <i class="far fa-calendar-times fa-3x" style="margin-bottom:20px; opacity:0.5;"></i>
+                    <p>Nenhum agendamento encontrado.</p>
+                </div>
+            </div>
+        </main>
+    </div>
 
     <script type="module">
+        // Importações Oficiais
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // CONFIGURAÇÃO FIREBASE (FORNECIDA)
+        // SUA CONFIGURAÇÃO
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -104,67 +145,115 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // ESCUTAR O BANCO EM TEMPO REAL
-        const q = query(collection(db, "agendamentos"), orderBy("timestamp", "desc"));
+        // --- LÓGICA DE AUTENTICAÇÃO ---
         
-        onSnapshot(q, (snapshot) => {
-            const tbody = document.getElementById('appointmentTableBody');
-            const emptyState = document.getElementById('emptyState');
-            let totalRev = 0;
-            let pending = 0;
-            let count = 0;
-
-            tbody.innerHTML = ''; 
-
-            if (snapshot.empty) {
-                emptyState.style.display = 'block';
+        // 1. Verificar se já está logado ao carregar
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // Usuário logado: Esconde Login, Mostra Painel e Carrega Dados
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('appContent').style.display = 'flex';
+                iniciarSistema();
             } else {
-                emptyState.style.display = 'none';
-                
-                snapshot.forEach((docSnap) => {
-                    const app = docSnap.data();
-                    const id = docSnap.id;
-                    count++;
-
-                    // Parse Preço
-                    let priceNum = 0;
-                    if(app.price) {
-                        priceNum = parseFloat(app.price.replace('R$', '').replace('R$ ', '').replace(',', '.'));
-                    }
-                    
-                    if (!isNaN(priceNum) && app.status === 'confirmado') totalRev += priceNum;
-                    if (app.status === 'pendente') pending++;
-
-                    // Renderizar Linha
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td style="font-weight:700; color:var(--highlight)">${app.time}</td>
-                        <td>
-                            <div style="font-weight:600;">Cliente Web</div>
-                            <div style="font-size:0.75rem; color:var(--accent)">${app.date}</div>
-                        </td>
-                        <td>${app.service}</td>
-                        <td>${app.pro}</td>
-                        <td>${app.price}</td>
-                        <td><span class="status-badge ${app.status === 'confirmado' ? 'status-confirmed' : 'status-pending'}">${app.status}</span></td>
-                        <td>
-                            <button class="action-btn btn-check" onclick="window.atualizarStatus('${id}', 'confirmado')"><i class="fas fa-check"></i></button>
-                            <button class="action-btn btn-trash" onclick="window.deletarPedido('${id}')"><i class="fas fa-trash"></i></button>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
-                });
+                // Não logado: Mostra Login, Esconde Painel
+                document.getElementById('loginOverlay').style.display = 'flex';
+                document.getElementById('appContent').style.display = 'none';
             }
-
-            document.getElementById('totalCount').innerText = count;
-            document.getElementById('pendingCount').innerText = pending;
-            document.getElementById('totalRevenue').innerText = `R$ ${totalRev.toFixed(2)}`;
         });
 
-        // Funções Globais (no window para o HTML ver)
+        // 2. Botão de Login
+        document.getElementById('btnLogin').addEventListener('click', () => {
+            const email = document.getElementById('emailInput').value;
+            const pass = document.getElementById('passInput').value;
+            const errorMsg = document.getElementById('loginError');
+            const btn = document.getElementById('btnLogin');
+
+            btn.innerText = "VERIFICANDO...";
+
+            signInWithEmailAndPassword(auth, email, pass)
+                .then((userCredential) => {
+                    // Sucesso: O onAuthStateChanged vai lidar com a troca de tela
+                    errorMsg.style.display = 'none';
+                })
+                .catch((error) => {
+                    btn.innerText = "ENTRAR NO SISTEMA";
+                    errorMsg.style.display = 'block';
+                    console.error(error.code);
+                    if(error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+                        errorMsg.innerText = "E-mail ou senha inválidos.";
+                    } else {
+                        errorMsg.innerText = "Erro ao conectar: " + error.code;
+                    }
+                });
+        });
+
+        // 3. Botão Logout
+        document.getElementById('btnLogout').addEventListener('click', () => {
+            signOut(auth).then(() => {
+                window.location.reload();
+            });
+        });
+
+
+        // --- LÓGICA DO SISTEMA (Só roda se logado) ---
+        function iniciarSistema() {
+            const q = query(collection(db, "agendamentos"), orderBy("timestamp", "desc"));
+            
+            onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('appointmentTableBody');
+                const emptyState = document.getElementById('emptyState');
+                let totalRev = 0;
+                let pending = 0;
+                let count = 0;
+
+                tbody.innerHTML = ''; 
+
+                if (snapshot.empty) {
+                    emptyState.style.display = 'block';
+                } else {
+                    emptyState.style.display = 'none';
+                    
+                    snapshot.forEach((docSnap) => {
+                        const app = docSnap.data();
+                        const id = docSnap.id;
+                        count++;
+
+                        let priceNum = 0;
+                        if(app.price) priceNum = parseFloat(app.price.replace(/[^0-9,]/g, '').replace(',', '.'));
+                        
+                        if (!isNaN(priceNum) && app.status === 'confirmado') totalRev += priceNum;
+                        if (app.status === 'pendente') pending++;
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td style="font-weight:700; color:var(--highlight)">${app.time}</td>
+                            <td>
+                                <div style="font-weight:600;">Cliente Web</div>
+                                <div style="font-size:0.75rem; color:var(--accent)">${app.date}</div>
+                            </td>
+                            <td>${app.service}</td>
+                            <td>${app.pro}</td>
+                            <td>${app.price}</td>
+                            <td><span class="status-badge ${app.status === 'confirmado' ? 'status-confirmed' : 'status-pending'}">${app.status}</span></td>
+                            <td>
+                                <button class="action-btn btn-check" onclick="window.atualizarStatus('${id}', 'confirmado')"><i class="fas fa-check"></i></button>
+                                <button class="action-btn btn-trash" onclick="window.deletarPedido('${id}')"><i class="fas fa-trash"></i></button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                document.getElementById('totalCount').innerText = count;
+                document.getElementById('pendingCount').innerText = pending;
+                document.getElementById('totalRevenue').innerText = `R$ ${totalRev.toFixed(2)}`;
+            });
+        }
+
+        // Funções Globais
         window.atualizarStatus = async (id, novoStatus) => {
             await updateDoc(doc(db, "agendamentos", id), { status: novoStatus });
         };
