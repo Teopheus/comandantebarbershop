@@ -22,7 +22,7 @@
             --highlight: #ffffff;
             --accent: #8c9ca4;
             
-            /* Status Colors */
+            /* Cores de Status */
             --success: #27ae60;
             --warning: #f39c12;
             --danger: #c0392b;
@@ -108,7 +108,7 @@
         .badge-conf { background: rgba(39, 174, 96, 0.15); color: #2ecc71; border: 1px solid rgba(39, 174, 96, 0.3); }
         .badge-pend { background: rgba(243, 156, 18, 0.15); color: #f1c40f; border: 1px solid rgba(243, 156, 18, 0.3); }
         .badge-bloq { background: rgba(192, 57, 43, 0.15); color: #e74c3c; border: 1px solid rgba(192, 57, 43, 0.3); }
-        .badge-vip { background: linear-gradient(45deg, #f1c40f, #f39c12); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.6rem; font-weight: 800; margin-left: 5px; vertical-align: middle; }
+        .badge-vip { background: linear-gradient(135deg, #f1c40f, #e67e22); color: #000; padding: 2px 6px; border-radius: 4px; font-size: 0.6rem; font-weight: 800; margin-left: 8px; vertical-align: middle; letter-spacing: 0.5px; }
 
         .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; margin-left: 5px; transition: 0.2s; }
         .btn-check { background: rgba(39, 174, 96, 0.1); color: #2ecc71; } .btn-check:hover { background: #2ecc71; color: #fff; }
@@ -136,14 +136,18 @@
         .team-opts { position: absolute; top: 15px; right: 15px; display: flex; gap: 5px; }
         .opt-btn { font-size: 0.8rem; color: var(--text-muted); cursor: pointer; padding: 5px; } .opt-btn:hover { color: var(--highlight); }
 
-        /* CLIENT CRM */
+        /* CRM CLIENTES */
+        .crm-controls { display: flex; gap: 15px; margin-bottom: 20px; }
+        .crm-search { flex: 1; background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 8px; color: white; outline: none; transition:0.3s; }
+        .crm-search:focus { border-color: var(--accent); }
+        
         .client-row { display: flex; align-items: center; gap: 15px; }
-        .client-avatar { width: 35px; height: 35px; background: var(--accent); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #fff; font-size: 0.8rem; }
-        .client-info h4 { font-size: 0.9rem; color: var(--highlight); margin-bottom: 2px; }
-        .client-info small { color: var(--text-muted); font-size: 0.75rem; }
-        .col-money { color: var(--success); font-weight: 700; }
-        .btn-zap-mini { background: rgba(37, 211, 102, 0.1); color: #25D366; border: 1px solid #25D366; width: 30px; height: 30px; border-radius: 6px; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.3s; text-decoration: none; }
-        .btn-zap-mini:hover { background: #25D366; color: #fff; }
+        .client-avatar { width: 40px; height: 40px; background: var(--accent); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 800; color: #fff; font-size: 0.9rem; text-transform: uppercase; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .client-info h4 { font-size: 0.95rem; color: var(--highlight); margin-bottom: 2px; }
+        .client-info small { color: var(--text-muted); font-size: 0.75rem; display: block; }
+        .col-money { color: var(--success); font-weight: 700; letter-spacing: 0.5px; }
+        .btn-zap-mini { background: rgba(37, 211, 102, 0.1); color: #25D366; border: 1px solid #25D366; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.3s; text-decoration: none; }
+        .btn-zap-mini:hover { background: #25D366; color: #fff; transform: scale(1.1); }
 
         /* MODAIS */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(5px); z-index: 10000; display: none; justify-content: center; align-items: center; }
@@ -190,6 +194,8 @@
             .form-grid { grid-template-columns: 1fr; }
             .span-2 { grid-column: span 1; }
             .login-box { padding: 30px; margin: 15px; width: 90%; }
+            .crm-controls { flex-direction: column; gap: 10px; }
+            .crm-search { width: 100%; }
         }
     </style>
 </head>
@@ -338,16 +344,30 @@
 
             <div id="view-clientes" class="view-section">
                 <div class="page-header"><div class="page-title"><h1>Clientes</h1><p>Gestão de relacionamento</p></div></div>
-                <div class="filter-container">
-                    <input type="text" id="searchClientInput" class="f-select" style="flex:2" placeholder="🔍 Buscar por nome, telefone ou bairro..." onkeyup="generateClientReport()">
-                    <select id="sortClients" class="f-select" onchange="generateClientReport()">
+                
+                <div class="crm-controls">
+                    <input type="text" id="searchClientInput" class="crm-search" placeholder="🔍 Buscar por nome, telefone ou bairro..." onkeyup="generateClientReport()">
+                    <select id="sortClients" class="f-select" onchange="generateClientReport()" style="width: auto; min-width: 150px;">
                         <option value="visits">Mais Visitas</option>
                         <option value="total">Maior Gasto</option>
                         <option value="name">Nome A-Z</option>
                     </select>
                 </div>
+
                 <div class="table-wrapper">
-                    <table><thead><tr><th>Cliente</th><th>Bairro</th><th>Última Visita</th><th>Frequência</th><th>Gasto Total</th><th>Ação</th></tr></thead><tbody id="tableClients"></tbody></table>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Local</th>
+                                <th>Última Visita</th>
+                                <th>Frequência</th>
+                                <th>LTV (Total)</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableClients"></tbody>
+                    </table>
                 </div>
             </div>
         </main>
@@ -594,47 +614,64 @@
             chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
         }
 
-        // --- CLIENTES CRM 2.0 (BUSCA) ---
+        // --- CLIENTES CRM 2.0 (BUSCA & VIP) ---
         window.generateClientReport = () => {
             const tbody = document.getElementById('tableClients');
-            const search = document.getElementById('searchClientInput') ? document.getElementById('searchClientInput').value.toLowerCase() : '';
-            const sortMode = document.getElementById('sortClients') ? document.getElementById('sortClients').value : 'visits';
+            const searchInput = document.getElementById('searchClientInput');
+            const sortSelect = document.getElementById('sortClients');
+            
+            if(!tbody) return;
+
+            const search = searchInput ? searchInput.value.toLowerCase() : '';
+            const sortMode = sortSelect ? sortSelect.value : 'visits';
             
             tbody.innerHTML = '';
+            
             const map = {};
 
             allAppointments.forEach(app => {
                 if(app.service === 'BLOQUEIO' || app.status !== 'confirmado') return;
-                const key = app.clientPhone ? app.clientPhone.replace(/\D/g,'') : app.clientName.toLowerCase();
                 
+                const key = app.clientPhone ? app.clientPhone.replace(/\D/g,'') : (app.clientName || 'desc').toLowerCase();
+                if(!key) return;
+
                 if(!map[key]) {
                     map[key] = { 
-                        name: app.clientName || 'Sem Nome', 
+                        name: app.clientName || 'Cliente Sem Nome', 
                         phone: app.clientPhone || '', 
                         district: app.clientDistrict || '-',
                         visits: 0, 
                         total: 0,
                         lastVisitIso: app.timestamp || '2000-01-01',
-                        lastVisitDisplay: app.date
+                        lastVisitDisplay: app.date 
                     };
                 }
+
                 map[key].visits++;
                 let price = parseFloat((app.price||'0').toString().replace(/[^0-9,.]/g, '').replace(',', '.'));
                 if(!isNaN(price)) map[key].total += price;
+
                 if (app.timestamp && app.timestamp > map[key].lastVisitIso) {
                     map[key].lastVisitIso = app.timestamp;
                     map[key].lastVisitDisplay = app.date;
                 }
             });
 
-            let clientsArr = Object.values(map).filter(c => 
-                c.name.toLowerCase().includes(search) || c.phone.includes(search) || c.district.toLowerCase().includes(search)
-            );
+            let clientsArr = Object.values(map);
+
+            if(search) {
+                clientsArr = clientsArr.filter(c => 
+                    c.name.toLowerCase().includes(search) || 
+                    c.phone.includes(search) || 
+                    c.district.toLowerCase().includes(search)
+                );
+            }
 
             clientsArr.sort((a, b) => {
                 if (sortMode === 'total') return b.total - a.total;
                 if (sortMode === 'visits') return b.visits - a.visits;
-                return 0; // Default
+                if (sortMode === 'name') return a.name.localeCompare(b.name);
+                return 0;
             });
 
             if(clientsArr.length === 0) {
@@ -644,7 +681,10 @@
 
             clientsArr.forEach(c => {
                 const initials = c.name.substring(0,2).toUpperCase();
-                const isVip = c.total > 300 || c.visits > 5;
+                const colors = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'];
+                const colorIndex = c.name.charCodeAt(0) % colors.length;
+                const isVip = c.total >= 300 || c.visits >= 5;
+                
                 const msg = `Olá ${c.name.split(' ')[0]}! Tudo bem? Estamos com saudades aqui na Barbearia. Bora renovar o visual essa semana?`;
                 const zapLink = `https://wa.me/55${c.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
 
@@ -652,16 +692,29 @@
                     <tr>
                         <td>
                             <div class="client-row">
-                                <div class="client-avatar" style="background:${isVip ? 'var(--warning)' : 'var(--accent)'}; color:${isVip ? '#000' : '#fff'}">${initials}</div>
-                                <div class="client-info"><h4>${c.name} ${isVip ? '<span class="badge badge-vip">VIP</span>' : ''}</h4><small>${c.phone}</small></div>
+                                <div class="client-avatar" style="background:${isVip ? 'linear-gradient(135deg, #f1c40f, #e67e22)' : 'rgba(255,255,255,0.1)'}; color:${isVip ? '#000' : '#fff'}">
+                                    ${isVip ? '<i class="fas fa-crown"></i>' : initials}
+                                </div>
+                                <div class="client-info">
+                                    <h4>${c.name} ${isVip ? '<span class="badge-vip">VIP</span>' : ''}</h4>
+                                    <small>${c.phone || 'Sem telefone'}</small>
+                                </div>
                             </div>
                         </td>
                         <td style="color:var(--text-muted)">${c.district}</td>
                         <td style="font-size:0.85rem">${c.lastVisitDisplay}</td>
-                        <td><span class="badge badge-conf" style="color:white; border-color:white;">${c.visits}x</span></td>
+                        <td><span class="badge badge-conf" style="color:white; border-color:rgba(255,255,255,0.2);">${c.visits} visitas</span></td>
                         <td class="col-money">R$ ${c.total.toFixed(2)}</td>
-                        <td><a href="${zapLink}" target="_blank" class="btn-zap-mini"><i class="fab fa-whatsapp"></i></a></td>
-                    </tr>`;
+                        <td>
+                            ${c.phone ? 
+                                `<a href="${zapLink}" target="_blank" class="btn-zap-mini" title="Enviar mensagem">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>` : 
+                                '<span style="opacity:0.3">-</span>'
+                            }
+                        </td>
+                    </tr>
+                `;
             });
         }
 
@@ -790,6 +843,7 @@
             if(el) el.classList.add('active');
             
             if(tab === 'financeiro') updateFinance();
+            if(tab === 'clientes') generateClientReport();
         };
 
         // --- LEMBRETES (WhatsApp Direto) ---
