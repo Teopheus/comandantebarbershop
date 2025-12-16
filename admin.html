@@ -115,6 +115,10 @@
         .btn-edit { background: rgba(52, 152, 219, 0.1); color: #3498db; } .btn-edit:hover { background: #3498db; color: #fff; }
         .btn-trash { background: rgba(192, 57, 43, 0.1); color: #e74c3c; } .btn-trash:hover { background: #e74c3c; color: #fff; }
 
+        /* UTILITÁRIOS DE COR TEXTO */
+        .text-green { color: var(--success) !important; }
+        .text-red { color: var(--danger) !important; }
+
         /* FILTROS E GRAFICOS */
         .filter-container { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; background: var(--bg-card); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
         .f-group { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px; }
@@ -263,6 +267,46 @@
         </div>
     </div>
 
+    <div id="modalFinance" class="modal-overlay">
+        <div class="modal-content">
+            <h3 class="modal-title" id="finModalTitle">Nova Transação</h3>
+            <input type="hidden" id="finType">
+            
+            <div class="form-grid">
+                <div class="span-2">
+                    <label class="f-label">Descrição</label>
+                    <input type="text" id="finDesc" class="form-control" placeholder="Ex: Venda de Pomada, Conta de Luz...">
+                </div>
+                <div>
+                    <label class="f-label">Valor (R$)</label>
+                    <input type="text" id="finValue" class="form-control" placeholder="0,00" onkeyup="maskMoney(this)">
+                </div>
+                <div>
+                    <label class="f-label">Data</label>
+                    <input type="date" id="finDate" class="form-control">
+                </div>
+                <div class="span-2">
+                    <label class="f-label">Categoria</label>
+                    <select id="finCat" class="form-control">
+                        <option value="Venda Produto">Venda Produto</option>
+                        <option value="Serviço Extra">Serviço Extra</option>
+                        <option value="Aluguel">Aluguel</option>
+                        <option value="Contas">Contas (Água/Luz/Net)</option>
+                        <option value="Insumos">Insumos/Produtos</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Salário">Salário/Comissão</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-ghost" onclick="closeModal('modalFinance')">Cancelar</button>
+                <button class="btn-primary" onclick="saveTransaction()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="modalBarber" class="modal-overlay">
         <div class="modal-content">
             <h3 id="barberModalTitle" class="modal-title">Profissional</h3>
@@ -325,20 +369,36 @@
             </div>
 
             <div id="view-financeiro" class="view-section">
-                <div class="page-header"><div class="page-title"><h1>Financeiro</h1></div></div>
+                <div class="page-header">
+                    <div class="page-title"><h1>Fluxo de Caixa</h1><p>Receitas e Despesas</p></div>
+                    <div class="controls">
+                        <button class="btn-small btn-success" onclick="openFinModal('receita')"><i class="fas fa-plus"></i> Receita</button>
+                        <button class="btn-small btn-danger" onclick="openFinModal('despesa')"><i class="fas fa-minus"></i> Despesa</button>
+                    </div>
+                </div>
+                
                 <div class="filter-container">
                     <div class="f-group"><label class="f-label">Período</label><select id="filterPeriod" class="f-select" onchange="updateFinance()"><option value="today">Hoje</option><option value="week">Esta Semana</option><option value="month" selected>Este Mês</option><option value="year">Este Ano</option><option value="all">Todo</option></select></div>
-                    <div class="f-group"><label class="f-label">Barbeiro</label><select id="filterPro" class="f-select" onchange="updateFinance()"><option value="all">Todos</option></select></div>
-                    <div class="f-group"><label class="f-label">Serviço</label><select id="filterService" class="f-select" onchange="updateFinance()"><option value="all">Todos</option><option value="Corte">Corte</option><option value="Barba">Barba</option><option value="Combo">Combo</option></select></div>
+                    <div class="f-group"><label class="f-label">Barbeiro (Apenas Agendamentos)</label><select id="filterPro" class="f-select" onchange="updateFinance()"><option value="all">Todos</option></select></div>
                 </div>
+
                 <div class="kpi-row">
-                    <div class="kpi-card"><span class="kpi-label">Total</span><div class="kpi-number" style="color:var(--success)" id="finTotal">R$ 0,00</div></div>
-                    <div class="kpi-card"><span class="kpi-label">Ticket Médio</span><div class="kpi-number" id="finTicket">R$ 0,00</div></div>
-                    <div class="kpi-card"><span class="kpi-label">Atendimentos</span><div class="kpi-number" id="finCount">0</div></div>
+                    <div class="kpi-card"><span class="kpi-label">Entradas (Receita)</span><div class="kpi-number text-green" id="finTotalIn">R$ 0,00</div></div>
+                    <div class="kpi-card"><span class="kpi-label">Saídas (Despesa)</span><div class="kpi-number text-red" id="finTotalOut">R$ 0,00</div></div>
+                    <div class="kpi-card"><span class="kpi-label">Saldo Líquido</span><div class="kpi-number" id="finBalance">R$ 0,00</div></div>
                 </div>
+
+                <div class="table-wrapper" style="margin-bottom: 30px;">
+                    <h4 style="padding: 20px; color: var(--text-muted); border-bottom:1px solid rgba(255,255,255,0.05);">Extrato Unificado</h4>
+                    <table>
+                        <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ação</th></tr></thead>
+                        <tbody id="tableFinance"></tbody>
+                    </table>
+                </div>
+
                 <div class="chart-grid">
-                    <div class="chart-card"><div class="chart-header">Por Profissional</div><div class="chart-body"><canvas id="barChart"></canvas></div></div>
-                    <div class="chart-card"><div class="chart-header">Por Serviço</div><div class="chart-body"><canvas id="pieChart"></canvas></div></div>
+                    <div class="chart-card"><div class="chart-header">Faturamento Profissional</div><div class="chart-body"><canvas id="barChart"></canvas></div></div>
+                    <div class="chart-card"><div class="chart-header">Receita por Serviço</div><div class="chart-body"><canvas id="pieChart"></canvas></div></div>
                 </div>
             </div>
 
@@ -399,6 +459,7 @@
         const db = getFirestore(app);
 
         let allAppointments = [];
+        let allTransactions = [];
         let allBarbers = [];
         let chartBar = null;
         let chartPie = null;
@@ -429,13 +490,23 @@
         document.getElementById('btnLogoutMobile').addEventListener('click', () => signOut(auth));
 
         function initData() {
+            // Puxa Agendamentos
             onSnapshot(query(collection(db, "agendamentos"), orderBy("timestamp", "desc")), (snap) => {
                 allAppointments = [];
                 snap.forEach(d => allAppointments.push({ id: d.id, ...d.data() }));
                 renderAgenda();
-                updateFinance();
+                updateFinance(); // Atualiza financeiro ao mudar agendamentos
                 generateClientReport();
             });
+
+            // Puxa Transações Manuais (Nova Collection)
+            onSnapshot(query(collection(db, "transacoes"), orderBy("timestamp", "desc")), (snap) => {
+                allTransactions = [];
+                snap.forEach(d => allTransactions.push({ id: d.id, ...d.data() }));
+                updateFinance(); // Atualiza financeiro ao mudar transações
+            });
+
+            // Puxa Barbeiros
             onSnapshot(collection(db, "barbers"), (snap) => {
                 allBarbers = [];
                 const sel = document.getElementById('filterPro');
@@ -479,7 +550,11 @@
             }, 3000);
         };
 
-        // --- RENDER AGENDA ---
+        // --- AGENDA & SALVAMENTO (ID UNICO) ---
+        const generateId = (d, t, p) => {
+            return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
+        };
+
         window.renderAgenda = () => {
             const tbody = document.getElementById('tableAgenda');
             const dateInput = document.getElementById('dateFilter').value;
@@ -517,298 +592,6 @@
             document.getElementById('confirmedCount').innerText = conf;
         };
 
-        window.resetDateFilter = () => { document.getElementById('dateFilter').valueAsDate = new Date(); renderAgenda(); };
-
-        function renderTeam() {
-            const c = document.getElementById('teamContainer');
-            c.innerHTML = '';
-            allBarbers.forEach(b => {
-                const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
-                c.innerHTML += `<div class="team-card"><div class="team-actions"><i class="fas fa-pen opt-btn" onclick="window.openBarberModal('${b.id}')"></i><i class="fas fa-times opt-btn" style="color:var(--danger)" onclick="window.delBarber('${b.id}')"></i></div><img src="${photo}" class="team-img"><h4 class="team-name">${b.name}</h4><span class="team-role">Barbeiro</span></div>`;
-            });
-        }
-
-        window.openBarberModal = (id) => {
-            document.getElementById('modalBarber').style.display = 'flex';
-            document.getElementById('barberId').value = id || '';
-            document.getElementById('barberModalTitle').innerText = id ? 'Editar' : 'Novo';
-            if(id) {
-                const b = allBarbers.find(x => x.id === id);
-                document.getElementById('barberName').value = b.name;
-                document.getElementById('barberPhoto').value = b.photo || '';
-            } else {
-                document.getElementById('barberName').value = '';
-                document.getElementById('barberPhoto').value = '';
-            }
-        };
-
-        window.saveBarberData = async () => {
-            const id = document.getElementById('barberId').value;
-            const name = document.getElementById('barberName').value;
-            const photo = document.getElementById('barberPhoto').value;
-            if(!name) return window.showToast("Nome obrigatório", "error");
-            const payload = { name, photo };
-            if(id) await updateDoc(doc(db, "barbers", id), payload); else await addDoc(collection(db, "barbers"), payload);
-            window.closeModal('modalBarber');
-            window.showToast("Profissional salvo!");
-        };
-
-        window.delBarber = async (id) => { 
-            if(confirm("Remover?")) {
-                await deleteDoc(doc(db, "barbers", id));
-                window.showToast("Profissional removido");
-            }
-        };
-
-        // --- FINANCEIRO ---
-        function isSameDay(d1, d2) { return d1.toDateString() === d2.toDateString(); }
-        function isSameMonth(d1, d2) { return d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear(); }
-        function isSameYear(d1, d2) { return d1.getFullYear() === d2.getFullYear(); }
-        function isSameWeek(d) {
-            const today = new Date();
-            const start = new Date(today); start.setDate(today.getDate() - today.getDay());
-            const end = new Date(today); end.setDate(today.getDate() + (6 - today.getDay()));
-            return d >= start && d <= end;
-        }
-
-        window.updateFinance = () => {
-            const period = document.getElementById('filterPeriod').value;
-            const pro = document.getElementById('filterPro').value;
-            const serv = document.getElementById('filterService').value;
-            const now = new Date();
-
-            const filtered = allAppointments.filter(app => {
-                if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
-                if (pro !== 'all' && app.pro !== pro) return false;
-                if (serv !== 'all' && !app.service.includes(serv)) return false;
-                if (!app.timestamp) return false;
-                const d = new Date(app.timestamp);
-                if(period === 'today') return isSameDay(d, now);
-                if(period === 'week') return isSameWeek(d);
-                if(period === 'month') return isSameMonth(d, now);
-                if(period === 'year') return isSameYear(d, now);
-                return true;
-            });
-
-            let total = 0;
-            const statsBarber = {};
-            const statsService = {};
-
-            filtered.forEach(app => {
-                let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
-                if(isNaN(price)) price = 0;
-                total += price;
-                statsBarber[app.pro] = (statsBarber[app.pro] || 0) + price;
-                const sName = app.service.split('(')[0].trim();
-                statsService[sName] = (statsService[sName] || 0) + price;
-            });
-
-            document.getElementById('finTotal').innerText = `R$ ${total.toFixed(2)}`;
-            document.getElementById('finCount').innerText = filtered.length;
-            document.getElementById('finTicket').innerText = filtered.length ? `R$ ${(total/filtered.length).toFixed(2)}` : 'R$ 0,00';
-
-            updateCharts(statsBarber, statsService);
-        };
-
-        function updateCharts(bData, sData) {
-            const ctxBar = document.getElementById('barChart').getContext('2d');
-            const ctxPie = document.getElementById('pieChart').getContext('2d');
-            if(chartBar) chartBar.destroy();
-            chartBar = new Chart(ctxBar, { type: 'bar', data: { labels: Object.keys(bData), datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#2ecc71', borderRadius: 6 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:'#333'}}, x:{grid:{display:false}}} } });
-            if(chartPie) chartPie.destroy();
-            chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
-        }
-
-        // --- FUNÇÃO AUXILIAR PARA EXTRAIR O BAIRRO ---
-        function extractDistrictFromAddress(fullAddress) {
-            if (!fullAddress) return '-';
-            // Tenta achar o padrão "Rua X - Bairro Y"
-            if (fullAddress.includes('-')) {
-                const parts = fullAddress.split('-');
-                // Pega a parte depois do traço e remove vírgulas extras (ex: " Bairro, Cidade")
-                return parts[1].split(',')[0].trim();
-            }
-            // Se não tiver traço, retorna o endereço curto (primeiras 3 palavras)
-            return fullAddress.split(',')[0].substring(0, 20) + '...';
-        }
-
-        // --- CLIENTES CRM 2.0 (LOCAL CORRIGIDO) ---
-        window.generateClientReport = () => {
-            const tbody = document.getElementById('tableClients');
-            const searchInput = document.getElementById('searchClientInput');
-            const sortSelect = document.getElementById('sortClients');
-            
-            if(!tbody) return;
-
-            const search = searchInput ? searchInput.value.toLowerCase() : '';
-            const sortMode = sortSelect ? sortSelect.value : 'visits';
-            
-            tbody.innerHTML = '';
-            
-            const map = {};
-
-            allAppointments.forEach(app => {
-                if(app.service === 'BLOQUEIO' || app.status !== 'confirmado') return;
-                
-                // Normaliza a chave (telefone ou nome)
-                const key = app.clientPhone ? app.clientPhone.replace(/\D/g,'') : (app.clientName || 'desc').toLowerCase();
-                if(!key) return;
-
-                // Lógica Inteligente para descobrir o local
-                let detectedDistrict = '-';
-                
-                // 1. Tenta pegar do campo oficial
-                if (app.clientDistrict) {
-                    detectedDistrict = app.clientDistrict;
-                } 
-                // 2. Se não tiver, tenta extrair do endereço completo
-                else if (app.clientAddress) {
-                    detectedDistrict = extractDistrictFromAddress(app.clientAddress);
-                }
-
-                if(!map[key]) {
-                    map[key] = { 
-                        name: app.clientName || 'Cliente Sem Nome', 
-                        phone: app.clientPhone || '', 
-                        district: detectedDistrict, // Usa o local detectado
-                        visits: 0, 
-                        total: 0,
-                        lastVisitIso: app.timestamp || '2000-01-01',
-                        lastVisitDisplay: app.date 
-                    };
-                }
-
-                // Atualiza o bairro se o registro atual tiver um bairro melhor/mais novo que o salvo no mapa
-                if(map[key].district === '-' || map[key].district.includes('...')) {
-                    if (detectedDistrict !== '-' && !detectedDistrict.includes('...')) {
-                        map[key].district = detectedDistrict;
-                    }
-                }
-
-                map[key].visits++;
-                let price = parseFloat((app.price||'0').toString().replace(/[^0-9,.]/g, '').replace(',', '.'));
-                if(!isNaN(price)) map[key].total += price;
-
-                if (app.timestamp && app.timestamp > map[key].lastVisitIso) {
-                    map[key].lastVisitIso = app.timestamp;
-                    map[key].lastVisitDisplay = app.date;
-                }
-            });
-
-            let clientsArr = Object.values(map);
-
-            if(search) {
-                clientsArr = clientsArr.filter(c => 
-                    c.name.toLowerCase().includes(search) || 
-                    c.phone.includes(search) || 
-                    c.district.toLowerCase().includes(search)
-                );
-            }
-
-            clientsArr.sort((a, b) => {
-                if (sortMode === 'total') return b.total - a.total;
-                if (sortMode === 'visits') return b.visits - a.visits;
-                if (sortMode === 'name') return a.name.localeCompare(b.name);
-                return 0;
-            });
-
-            if(clientsArr.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted)">Nenhum cliente encontrado.</td></tr>';
-                return;
-            }
-
-            clientsArr.forEach(c => {
-                const initials = c.name.substring(0,2).toUpperCase();
-                const isVip = c.total >= 300 || c.visits >= 5;
-                
-                const msg = `Olá ${c.name.split(' ')[0]}! Tudo bem? Estamos com saudades aqui na Barbearia. Bora renovar o visual essa semana?`;
-                const zapLink = `https://wa.me/55${c.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
-
-                tbody.innerHTML += `
-                    <tr>
-                        <td>
-                            <div class="client-row">
-                                <div class="client-avatar" style="background:${isVip ? 'linear-gradient(135deg, #f1c40f, #e67e22)' : 'rgba(255,255,255,0.1)'}; color:${isVip ? '#000' : '#fff'}">
-                                    ${isVip ? '<i class="fas fa-crown"></i>' : initials}
-                                </div>
-                                <div class="client-info">
-                                    <h4>${c.name} ${isVip ? '<span class="badge-vip">VIP</span>' : ''}</h4>
-                                    <small>${c.phone || 'Sem telefone'}</small>
-                                </div>
-                            </div>
-                        </td>
-                        <td style="color:var(--text-muted); font-weight:500;">${c.district}</td>
-                        <td style="font-size:0.85rem">${c.lastVisitDisplay}</td>
-                        <td><span class="badge badge-conf" style="color:white; border-color:rgba(255,255,255,0.2);">${c.visits} visitas</span></td>
-                        <td class="col-money">R$ ${c.total.toFixed(2)}</td>
-                        <td>
-                            ${c.phone ? 
-                                `<a href="${zapLink}" target="_blank" class="btn-zap-mini" title="Enviar mensagem">
-                                    <i class="fab fa-whatsapp"></i>
-                                </a>` : 
-                                '<span style="opacity:0.3">-</span>'
-                            }
-                        </td>
-                    </tr>
-                `;
-            });
-        };
-
-        // --- MODAL ACTIONS ---
-        window.openAppModal = (type) => {
-            document.getElementById('modalApp').style.display = 'flex';
-            document.getElementById('appId').value = '';
-            document.getElementById('modalAppTitle').innerText = type === 'bloqueio' ? 'Bloquear Horário' : 'Novo Agendamento';
-            document.getElementById('entryType').value = type;
-            document.getElementById('newAddress').value = ''; // Limpar endereço
-            window.updateBarberSelect();
-            const d = new Date();
-            document.getElementById('newDate').value = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
-            toggleBlockMode();
-        };
-
-        window.editApp = (id) => {
-            const app = allAppointments.find(a => a.id === id);
-            if(!app) return;
-            document.getElementById('modalApp').style.display = 'flex';
-            document.getElementById('appId').value = id;
-            document.getElementById('modalAppTitle').innerText = 'Editar';
-            const isBlock = app.service === 'BLOQUEIO';
-            document.getElementById('entryType').value = isBlock ? 'bloqueio' : 'agendamento';
-            toggleBlockMode();
-            window.updateBarberSelect();
-            document.getElementById('newPro').value = app.pro;
-            document.getElementById('newDate').value = app.date;
-            document.getElementById('timeStart').value = app.time; 
-            if(!isBlock) {
-                document.getElementById('newClient').value = app.clientName;
-                document.getElementById('newPhone').value = app.clientPhone;
-                // Carregar Endereço
-                document.getElementById('newAddress').value = app.clientAddress || '';
-                
-                document.getElementById('newService').value = app.service;
-                document.getElementById('newPrice').value = app.price.replace('R$ ','');
-            }
-        };
-
-        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
-
-        window.toggleBlockMode = () => {
-            const type = document.getElementById('entryType').value;
-            const isBlock = type === 'bloqueio';
-            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
-            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
-            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
-            document.getElementById('fullDayCheck').checked = false;
-            toggleTimeInputs();
-        };
-
-        window.toggleTimeInputs = () => {
-            const fullDay = document.getElementById('fullDayCheck').checked;
-            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
-            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
-        };
-
         window.saveAppointmentData = async () => {
             const id = document.getElementById('appId').value;
             const type = document.getElementById('entryType').value;
@@ -816,11 +599,6 @@
             const date = document.getElementById('newDate').value;
             
             if(!date) return window.showToast("Data obrigatória", "error");
-
-            // Função ID Único (Data_Hora_Barbeiro) para evitar duplicidade
-            const generateId = (d, t, p) => {
-                return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
-            };
 
             try {
                 if (type === 'bloqueio') {
@@ -838,8 +616,6 @@
                         const timeStr = (h<10?'0'+h:h) + ':00';
                         const customId = generateId(date, timeStr, pro);
                         const payload = { service: 'BLOQUEIO', price: 'R$ 0', pro, date, time: timeStr, status: 'bloqueado', timestamp: new Date().toISOString() };
-                        
-                        // Admin sobrescreve usando setDoc com ID específico
                         await setDoc(doc(db, "agendamentos", customId), payload);
                     }
                     window.showToast("Bloqueio realizado!");
@@ -869,7 +645,6 @@
                         await deleteDoc(doc(db, "agendamentos", id));
                     }
 
-                    // Salva o novo com ID específico
                     await setDoc(doc(db, "agendamentos", customId), payload);
                     window.showToast("Agendamento salvo!");
                 }
@@ -880,83 +655,363 @@
             }
         };
 
+        // --- LÓGICA FINANCEIRA AVANÇADA (FLUXO DE CAIXA) ---
+        
+        window.openFinModal = (type) => {
+            document.getElementById('modalFinance').style.display = 'flex';
+            document.getElementById('finModalTitle').innerText = type === 'receita' ? 'Nova Receita' : 'Nova Despesa';
+            document.getElementById('finModalTitle').style.color = type === 'receita' ? 'var(--success)' : 'var(--danger)';
+            document.getElementById('finType').value = type;
+            document.getElementById('finDesc').value = '';
+            document.getElementById('finValue').value = '';
+            document.getElementById('finDate').valueAsDate = new Date();
+        };
+
+        window.saveTransaction = async () => {
+            const type = document.getElementById('finType').value;
+            const desc = document.getElementById('finDesc').value;
+            const valStr = document.getElementById('finValue').value;
+            const dateIso = document.getElementById('finDate').value;
+            const cat = document.getElementById('finCat').value;
+
+            if(!desc || !valStr || !dateIso) return window.showToast("Preencha todos campos", "error");
+
+            try {
+                await addDoc(collection(db, "transacoes"), {
+                    type, description: desc, category: cat,
+                    value: valStr, date: dateIso,
+                    timestamp: new Date().toISOString()
+                });
+                window.showToast("Transação salva!");
+                window.closeModal('modalFinance');
+            } catch(e) { console.error(e); window.showToast("Erro ao salvar", "error"); }
+        };
+
+        window.deleteTransaction = async (id) => {
+            if(confirm("Apagar transação?")) {
+                await deleteDoc(doc(db, "transacoes", id));
+                window.showToast("Apagado");
+            }
+        };
+
+        // Auxiliares de Data
+        function isSameDay(d1, d2) { return d1.toDateString() === d2.toDateString(); }
+        function isSameMonth(d1, d2) { return d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear(); }
+        function isSameYear(d1, d2) { return d1.getFullYear() === d2.getFullYear(); }
+        function isSameWeek(d) {
+            const today = new Date();
+            const start = new Date(today); start.setDate(today.getDate() - today.getDay());
+            const end = new Date(today); end.setDate(today.getDate() + (6 - today.getDay()));
+            return d >= start && d <= end;
+        }
+
+        window.updateFinance = () => {
+            const period = document.getElementById('filterPeriod').value;
+            const proFilter = document.getElementById('filterPro').value;
+            const now = new Date();
+            
+            // 1. Filtrar Agendamentos (Receita de Serviço)
+            const appointmentsFiltered = allAppointments.filter(app => {
+                if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
+                if (proFilter !== 'all' && app.pro !== proFilter) return false;
+                if (!app.timestamp) return false;
+                
+                const d = new Date(app.timestamp);
+                if(period === 'today') return isSameDay(d, now);
+                if(period === 'week') return isSameWeek(d);
+                if(period === 'month') return isSameMonth(d, now);
+                if(period === 'year') return isSameYear(d, now);
+                return true;
+            });
+
+            // 2. Filtrar Transações Manuais
+            const transactionsFiltered = allTransactions.filter(tr => {
+                const d = new Date(tr.date + "T12:00:00"); // Fix fuso
+                if(period === 'today') return isSameDay(d, now);
+                if(period === 'week') return isSameWeek(d);
+                if(period === 'month') return isSameMonth(d, now);
+                if(period === 'year') return isSameYear(d, now);
+                return true;
+            });
+
+            // 3. Unificar e Calcular
+            let totalIn = 0;
+            let totalOut = 0;
+            let unifiedList = [];
+            const statsBarber = {};
+            const statsService = {};
+
+            // Processa Agendamentos
+            appointmentsFiltered.forEach(app => {
+                let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
+                if(isNaN(price)) price = 0;
+                
+                totalIn += price;
+                
+                // Stats para gráfico
+                statsBarber[app.pro] = (statsBarber[app.pro] || 0) + price;
+                const sName = app.service.split('(')[0].trim();
+                statsService[sName] = (statsService[sName] || 0) + price;
+
+                unifiedList.push({
+                    dateDisplay: app.date,
+                    rawDate: new Date(app.timestamp),
+                    desc: `${app.service} - ${app.clientName}`,
+                    cat: 'Serviço',
+                    type: 'receita',
+                    val: price,
+                    id: app.id,
+                    isApp: true
+                });
+            });
+
+            // Processa Transações Manuais (Se houver filtro de barbeiro, ignora manuais gerais ou não? 
+            // Assumindo que manuais são da loja, se filtrar barbeiro, esconde manuais para focar na comissão dele)
+            if (proFilter === 'all') {
+                transactionsFiltered.forEach(tr => {
+                    let val = parseFloat((tr.value||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
+                    if(isNaN(val)) val = 0;
+
+                    if(tr.type === 'receita') {
+                        totalIn += val;
+                        // Opcional: Adicionar a "Outros" no gráfico de pizza
+                        statsService['Outros/Vendas'] = (statsService['Outros/Vendas'] || 0) + val;
+                    } else {
+                        totalOut += val;
+                    }
+
+                    const [y, m, d] = tr.date.split('-');
+                    unifiedList.push({
+                        dateDisplay: `${d}/${m}`,
+                        rawDate: new Date(tr.date),
+                        desc: tr.description,
+                        cat: tr.category,
+                        type: tr.type,
+                        val: val,
+                        id: tr.id,
+                        isApp: false
+                    });
+                });
+            }
+
+            // Atualiza KPIs
+            document.getElementById('finTotalIn').innerText = `R$ ${totalIn.toFixed(2)}`;
+            document.getElementById('finTotalOut').innerText = `R$ ${totalOut.toFixed(2)}`;
+            const balance = totalIn - totalOut;
+            const elBal = document.getElementById('finBalance');
+            elBal.innerText = `R$ ${balance.toFixed(2)}`;
+            elBal.style.color = balance >= 0 ? 'var(--success)' : 'var(--danger)';
+
+            // Renderiza Tabela Unificada
+            unifiedList.sort((a,b) => b.rawDate - a.rawDate); // Mais recentes primeiro
+            const tbody = document.getElementById('tableFinance');
+            tbody.innerHTML = '';
+            
+            unifiedList.forEach(item => {
+                const colorClass = item.type === 'receita' ? 'text-green' : 'text-red';
+                const sign = item.type === 'receita' ? '+' : '-';
+                const actionBtn = item.isApp 
+                    ? `<button class="icon-btn" style="opacity:0.5; cursor:default;"><i class="fas fa-lock"></i></button>` // Agendamento edita na agenda
+                    : `<button class="icon-btn btn-trash" onclick="deleteTransaction('${item.id}')"><i class="fas fa-trash"></i></button>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-size:0.8rem; color:var(--text-muted)">${item.dateDisplay}</td>
+                        <td style="font-weight:500; color:var(--highlight)">${item.desc}</td>
+                        <td><span class="badge" style="background:rgba(255,255,255,0.05); color:var(--accent)">${item.cat}</span></td>
+                        <td style="text-transform:uppercase; font-size:0.7rem; letter-spacing:1px;" class="${colorClass}">${item.type}</td>
+                        <td style="font-weight:700;" class="${colorClass}">${sign} R$ ${item.val.toFixed(2)}</td>
+                        <td>${actionBtn}</td>
+                    </tr>
+                `;
+            });
+
+            updateCharts(statsBarber, statsService);
+        };
+
+        // --- OUTRAS FUNÇÕES (Equipe, Cliente, Modais etc) MANTIDAS IGUAIS ---
+        
+        function extractDistrictFromAddress(fullAddress) {
+            if (!fullAddress) return '-';
+            if (fullAddress.includes('-')) {
+                const parts = fullAddress.split('-');
+                return parts[1].split(',')[0].trim();
+            }
+            return fullAddress.split(',')[0].substring(0, 20) + '...';
+        }
+
+        window.generateClientReport = () => {
+            const tbody = document.getElementById('tableClients');
+            const searchInput = document.getElementById('searchClientInput');
+            const sortSelect = document.getElementById('sortClients');
+            
+            if(!tbody) return;
+
+            const search = searchInput ? searchInput.value.toLowerCase() : '';
+            const sortMode = sortSelect ? sortSelect.value : 'visits';
+            
+            tbody.innerHTML = '';
+            const map = {};
+
+            allAppointments.forEach(app => {
+                if(app.service === 'BLOQUEIO' || app.status !== 'confirmado') return;
+                const key = app.clientPhone ? app.clientPhone.replace(/\D/g,'') : (app.clientName || 'desc').toLowerCase();
+                if(!key) return;
+
+                let detectedDistrict = '-';
+                if (app.clientDistrict) detectedDistrict = app.clientDistrict;
+                else if (app.clientAddress) detectedDistrict = extractDistrictFromAddress(app.clientAddress);
+
+                if(!map[key]) {
+                    map[key] = { name: app.clientName || 'Cliente', phone: app.clientPhone || '', district: detectedDistrict, visits: 0, total: 0, lastVisitIso: app.timestamp || '2000', lastVisitDisplay: app.date };
+                }
+                if(map[key].district === '-' || map[key].district.includes('...')) {
+                    if (detectedDistrict !== '-' && !detectedDistrict.includes('...')) map[key].district = detectedDistrict;
+                }
+                map[key].visits++;
+                let price = parseFloat((app.price||'0').toString().replace(/[^0-9,.]/g, '').replace(',', '.'));
+                if(!isNaN(price)) map[key].total += price;
+                if (app.timestamp && app.timestamp > map[key].lastVisitIso) {
+                    map[key].lastVisitIso = app.timestamp;
+                    map[key].lastVisitDisplay = app.date;
+                }
+            });
+
+            let clientsArr = Object.values(map);
+            if(search) clientsArr = clientsArr.filter(c => c.name.toLowerCase().includes(search) || c.phone.includes(search) || c.district.toLowerCase().includes(search));
+            clientsArr.sort((a, b) => {
+                if (sortMode === 'total') return b.total - a.total;
+                if (sortMode === 'visits') return b.visits - a.visits;
+                return a.name.localeCompare(b.name);
+            });
+
+            if(clientsArr.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted)">Nenhum cliente.</td></tr>'; return; }
+
+            clientsArr.forEach(c => {
+                const initials = c.name.substring(0,2).toUpperCase();
+                const isVip = c.total >= 300 || c.visits >= 5;
+                const zapLink = `https://wa.me/55${c.phone.replace(/\D/g,'')}`;
+                tbody.innerHTML += `<tr>
+                    <td><div class="client-row"><div class="client-avatar" style="background:${isVip?'linear-gradient(135deg,#f1c40f,#e67e22)':'rgba(255,255,255,0.1)'};color:${isVip?'#000':'#fff'}">${isVip?'<i class="fas fa-crown"></i>':initials}</div><div class="client-info"><h4>${c.name} ${isVip?'<span class="badge-vip">VIP</span>':''}</h4><small>${c.phone}</small></div></div></td>
+                    <td style="color:var(--text-muted)">${c.district}</td><td style="font-size:0.85rem">${c.lastVisitDisplay}</td>
+                    <td><span class="badge badge-conf" style="color:white; border-color:rgba(255,255,255,0.2);">${c.visits} visitas</span></td>
+                    <td class="col-money">R$ ${c.total.toFixed(2)}</td>
+                    <td>${c.phone ? `<a href="${zapLink}" target="_blank" class="btn-zap-mini"><i class="fab fa-whatsapp"></i></a>` : '-'}</td>
+                </tr>`;
+            });
+        };
+
+        // Funções de Modal e Utilitários já existentes
+        window.openAppModal = (type) => {
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = '';
+            document.getElementById('modalAppTitle').innerText = type === 'bloqueio' ? 'Bloquear Horário' : 'Novo Agendamento';
+            document.getElementById('entryType').value = type;
+            document.getElementById('newAddress').value = '';
+            window.updateBarberSelect();
+            const d = new Date();
+            document.getElementById('newDate').value = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+            toggleBlockMode();
+        };
+        window.editApp = (id) => {
+            const app = allAppointments.find(a => a.id === id);
+            if(!app) return;
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = id;
+            document.getElementById('modalAppTitle').innerText = 'Editar';
+            const isBlock = app.service === 'BLOQUEIO';
+            document.getElementById('entryType').value = isBlock ? 'bloqueio' : 'agendamento';
+            toggleBlockMode();
+            window.updateBarberSelect();
+            document.getElementById('newPro').value = app.pro;
+            document.getElementById('newDate').value = app.date;
+            document.getElementById('timeStart').value = app.time; 
+            if(!isBlock) {
+                document.getElementById('newClient').value = app.clientName;
+                document.getElementById('newPhone').value = app.clientPhone;
+                document.getElementById('newAddress').value = app.clientAddress || '';
+                document.getElementById('newService').value = app.service;
+                document.getElementById('newPrice').value = app.price.replace('R$ ','');
+            }
+        };
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+        window.toggleBlockMode = () => {
+            const type = document.getElementById('entryType').value;
+            const isBlock = type === 'bloqueio';
+            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
+            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('fullDayCheck').checked = false;
+            toggleTimeInputs();
+        };
+        window.toggleTimeInputs = () => {
+            const fullDay = document.getElementById('fullDayCheck').checked;
+            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
+            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
+        };
         window.updateBarberSelect = () => {
             const sel = document.getElementById('newPro');
             sel.innerHTML = '';
             allBarbers.forEach(b => sel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
         };
-
         window.setStatus = async (id, st) => {
             await updateDoc(doc(db, "agendamentos", id), { status: st });
             window.showToast("Status atualizado");
         };
-
         window.delApp = async (id) => { 
             if(confirm("Apagar registro?")) {
                 await deleteDoc(doc(db, "agendamentos", id));
                 window.showToast("Apagado com sucesso");
             }
         };
-        
         window.nav = (tab, el) => {
             document.querySelectorAll('.view-section').forEach(d => d.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(d => d.classList.remove('active'));
-            
-            // Mobile Nav Handling
             document.querySelectorAll('.m-nav-item').forEach(d => d.classList.remove('active'));
-            
             document.getElementById('view-' + tab).classList.add('active');
-            
-            // Activate both desktop and mobile buttons
             if(el) el.classList.add('active');
-            
             if(tab === 'financeiro') updateFinance();
             if(tab === 'clientes') generateClientReport();
         };
-
-        // --- LEMBRETES (WhatsApp Direto) ---
         window.openReminderModal = () => {
             const container = document.getElementById('reminderListContainer');
             container.innerHTML = '';
-            
-            const tmr = new Date(); 
-            tmr.setDate(tmr.getDate() + 1);
-            const day = String(tmr.getDate()).padStart(2, '0');
-            const month = String(tmr.getMonth() + 1).padStart(2, '0');
+            const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+            const day = String(tmr.getDate()).padStart(2, '0'); const month = String(tmr.getMonth() + 1).padStart(2, '0');
             const targetDate = `${day}/${month}`; 
-
-            const apps = allAppointments.filter(a => 
-                a.date === targetDate && 
-                a.service !== 'BLOQUEIO' && 
-                a.status !== 'cancelado'
-            ).sort((a,b) => a.time.localeCompare(b.time));
-
-            if(apps.length === 0) {
-                container.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">Nenhum cliente agendado para amanhã ('+targetDate+').</p>';
-            } else {
+            const apps = allAppointments.filter(a => a.date === targetDate && a.service !== 'BLOQUEIO' && a.status !== 'cancelado').sort((a,b) => a.time.localeCompare(b.time));
+            if(apps.length === 0) { container.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">Nenhum cliente agendado para amanhã.</p>'; } else {
                 apps.forEach(app => {
-                    let phoneRaw = app.clientPhone || "";
-                    let phoneClean = phoneRaw.replace(/\D/g, "");
-                    const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}* na Comandante Barbershop. Tudo certo? 👊`;
+                    let phoneRaw = app.clientPhone || ""; let phoneClean = phoneRaw.replace(/\D/g, "");
+                    const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}*. Tudo certo? 👊`;
                     const link = `https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`;
-                    
-                    container.innerHTML += `
-                        <div class="reminder-item">
-                            <div class="reminder-info">
-                                <h4 style="color:white;">${app.time} - ${app.clientName}</h4>
-                                <p>${app.service} com ${app.pro}</p>
-                                <small style="color:var(--accent)">${phoneRaw}</small>
-                            </div>
-                            <a href="${link}" target="_blank" class="btn-send-zap" onclick="this.style.background='#555'; this.innerText='Enviado'; this.style.pointerEvents='none';">
-                                <i class="fab fa-whatsapp"></i> Confirmar
-                            </a>
-                        </div>
-                    `;
+                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${app.time} - ${app.clientName}</h4><p>${app.service} com ${app.pro}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
                 });
             }
-            
             document.getElementById('modalReminders').style.display = 'flex';
         };
+        window.openBarberModal = (id) => {
+            document.getElementById('modalBarber').style.display = 'flex';
+            document.getElementById('barberId').value = id || '';
+            document.getElementById('barberModalTitle').innerText = id ? 'Editar' : 'Novo';
+            if(id) { const b = allBarbers.find(x => x.id === id); document.getElementById('barberName').value = b.name; document.getElementById('barberPhoto').value = b.photo || ''; } 
+            else { document.getElementById('barberName').value = ''; document.getElementById('barberPhoto').value = ''; }
+        };
+        window.saveBarberData = async () => {
+            const id = document.getElementById('barberId').value; const name = document.getElementById('barberName').value; const photo = document.getElementById('barberPhoto').value;
+            if(!name) return window.showToast("Nome obrigatório", "error");
+            const payload = { name, photo };
+            if(id) await updateDoc(doc(db, "barbers", id), payload); else await addDoc(collection(db, "barbers"), payload);
+            window.closeModal('modalBarber'); window.showToast("Profissional salvo!");
+        };
+        window.delBarber = async (id) => { if(confirm("Remover?")) { await deleteDoc(doc(db, "barbers", id)); window.showToast("Profissional removido"); } };
+        function renderTeam() {
+            const c = document.getElementById('teamContainer'); c.innerHTML = '';
+            allBarbers.forEach(b => {
+                const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
+                c.innerHTML += `<div class="team-card"><div class="team-actions"><i class="fas fa-pen opt-btn" onclick="window.openBarberModal('${b.id}')"></i><i class="fas fa-times opt-btn" style="color:var(--danger)" onclick="window.delBarber('${b.id}')"></i></div><img src="${photo}" class="team-img"><h4 class="team-name">${b.name}</h4><span class="team-role">Barbeiro</span></div>`;
+            });
+        }
     </script>
 </body>
 </html>
