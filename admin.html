@@ -381,7 +381,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         // CONFIG (INSIRA AQUI SUA API KEY)
         const firebaseConfig = {
@@ -814,53 +814,70 @@
             const type = document.getElementById('entryType').value;
             const pro = document.getElementById('newPro').value;
             const date = document.getElementById('newDate').value;
+            
             if(!date) return window.showToast("Data obrigatória", "error");
 
-            if (type === 'bloqueio') {
-                const fullDay = document.getElementById('fullDayCheck').checked;
-                let startH = 9, endH = 20; 
-                if (!fullDay) {
-                    const tStart = document.getElementById('timeStart').value;
-                    const tEnd = document.getElementById('timeEnd').value;
-                    if(!tStart || !tEnd) return window.showToast("Defina horário", "error");
-                    startH = parseInt(tStart.split(':')[0]);
-                    endH = parseInt(tEnd.split(':')[0]);
-                }
-                const batchPromises = [];
-                for(let h = startH; h < endH; h++) {
-                    const timeStr = (h<10?'0'+h:h) + ':00';
-                    const payload = { service: 'BLOQUEIO', price: 'R$ 0', pro, date, time: timeStr, status: 'bloqueado', timestamp: new Date().toISOString() };
-                    if(id && !fullDay && startH === endH-1) { await updateDoc(doc(db, "agendamentos", id), payload); break; }
-                    else batchPromises.push(addDoc(collection(db, "agendamentos"), payload));
-                }
-                await Promise.all(batchPromises);
-                window.showToast("Bloqueio realizado!");
-            } else {
-                const time = document.getElementById('timeStart').value;
-                if(!time) return window.showToast("Horário obrigatório", "error");
-                
-                // --- LÓGICA DE BAIRRO MANUAL ---
-                const address = document.getElementById('newAddress').value;
-                let district = ''; 
-                
-                if(address) {
-                    district = extractDistrictFromAddress(address);
-                }
+            // Função ID Único (Data_Hora_Barbeiro) para evitar duplicidade
+            const generateId = (d, t, p) => {
+                return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
+            };
 
-                const payload = {
-                    clientName: document.getElementById('newClient').value,
-                    clientPhone: document.getElementById('newPhone').value,
-                    clientAddress: address,
-                    clientDistrict: district, // Salva o bairro extraído
-                    service: document.getElementById('newService').value,
-                    price: "R$ " + document.getElementById('newPrice').value,
-                    pro, date, time, status: 'confirmado', origin: 'manual', timestamp: new Date().toISOString()
-                };
-                if(id) await updateDoc(doc(db, "agendamentos", id), payload);
-                else await addDoc(collection(db, "agendamentos"), payload);
-                window.showToast("Agendamento salvo!");
+            try {
+                if (type === 'bloqueio') {
+                    const fullDay = document.getElementById('fullDayCheck').checked;
+                    let startH = 9, endH = 20; 
+                    if (!fullDay) {
+                        const tStart = document.getElementById('timeStart').value;
+                        const tEnd = document.getElementById('timeEnd').value;
+                        if(!tStart || !tEnd) return window.showToast("Defina horário", "error");
+                        startH = parseInt(tStart.split(':')[0]);
+                        endH = parseInt(tEnd.split(':')[0]);
+                    }
+
+                    for(let h = startH; h < endH; h++) {
+                        const timeStr = (h<10?'0'+h:h) + ':00';
+                        const customId = generateId(date, timeStr, pro);
+                        const payload = { service: 'BLOQUEIO', price: 'R$ 0', pro, date, time: timeStr, status: 'bloqueado', timestamp: new Date().toISOString() };
+                        
+                        // Admin sobrescreve usando setDoc com ID específico
+                        await setDoc(doc(db, "agendamentos", customId), payload);
+                    }
+                    window.showToast("Bloqueio realizado!");
+
+                } else {
+                    const time = document.getElementById('timeStart').value;
+                    if(!time) return window.showToast("Horário obrigatório", "error");
+                    
+                    const address = document.getElementById('newAddress').value;
+                    let district = ''; 
+                    if(address) district = extractDistrictFromAddress(address);
+
+                    const customId = generateId(date, time, pro);
+                    
+                    const payload = {
+                        clientName: document.getElementById('newClient').value,
+                        clientPhone: document.getElementById('newPhone').value,
+                        clientAddress: address,
+                        clientDistrict: district,
+                        service: document.getElementById('newService').value,
+                        price: "R$ " + document.getElementById('newPrice').value,
+                        pro, date, time, status: 'confirmado', origin: 'manual', timestamp: new Date().toISOString()
+                    };
+
+                    // Se for edição e o horário mudou, apaga o antigo
+                    if(id && id !== customId) {
+                        await deleteDoc(doc(db, "agendamentos", id));
+                    }
+
+                    // Salva o novo com ID específico
+                    await setDoc(doc(db, "agendamentos", customId), payload);
+                    window.showToast("Agendamento salvo!");
+                }
+                window.closeModal('modalApp');
+            } catch (e) {
+                console.error(e);
+                window.showToast("Erro ao salvar.", "error");
             }
-            window.closeModal('modalApp');
         };
 
         window.updateBarberSelect = () => {
