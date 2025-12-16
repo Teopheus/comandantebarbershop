@@ -231,6 +231,11 @@
                 <div class="span-2 field-client"><input type="text" id="newPhone" class="form-control" placeholder="Telefone (11) 9..." onkeyup="maskPhone(this)"></div>
                 
                 <div class="span-2 field-client">
+                    <label class="f-label">Endereço Completo</label>
+                    <input type="text" id="newAddress" class="form-control" placeholder="Rua, Número - Bairro, Cidade...">
+                </div>
+                
+                <div class="span-2 field-client">
                     <label class="f-label">Serviço</label>
                     <select id="newService" class="form-control">
                         <option value="Corte">Corte (R$ 35)</option>
@@ -647,6 +652,11 @@
                     };
                 }
 
+                // Atualiza o bairro se vier vazio e depois vier preenchido
+                if(map[key].district === '-' && app.clientDistrict) {
+                    map[key].district = app.clientDistrict;
+                }
+
                 map[key].visits++;
                 let price = parseFloat((app.price||'0').toString().replace(/[^0-9,.]/g, '').replace(',', '.'));
                 if(!isNaN(price)) map[key].total += price;
@@ -724,6 +734,7 @@
             document.getElementById('appId').value = '';
             document.getElementById('modalAppTitle').innerText = type === 'bloqueio' ? 'Bloquear Horário' : 'Novo Agendamento';
             document.getElementById('entryType').value = type;
+            document.getElementById('newAddress').value = ''; // Limpar endereço
             window.updateBarberSelect();
             const d = new Date();
             document.getElementById('newDate').value = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
@@ -746,6 +757,9 @@
             if(!isBlock) {
                 document.getElementById('newClient').value = app.clientName;
                 document.getElementById('newPhone').value = app.clientPhone;
+                // Carregar Endereço
+                document.getElementById('newAddress').value = app.clientAddress || '';
+                
                 document.getElementById('newService').value = app.service;
                 document.getElementById('newPrice').value = app.price.replace('R$ ','');
             }
@@ -798,9 +812,21 @@
             } else {
                 const time = document.getElementById('timeStart').value;
                 if(!time) return window.showToast("Horário obrigatório", "error");
+                
+                // Lógica de Endereço e Bairro Manual
+                const address = document.getElementById('newAddress').value;
+                let district = '-';
+                if(address && address.includes('-')) {
+                    // Tenta extrair o bairro se estiver no formato "Rua, N - Bairro"
+                    const parts = address.split('-');
+                    if(parts.length > 1) district = parts[1].trim().split(',')[0];
+                }
+
                 const payload = {
                     clientName: document.getElementById('newClient').value,
                     clientPhone: document.getElementById('newPhone').value,
+                    clientAddress: address,
+                    clientDistrict: district,
                     service: document.getElementById('newService').value,
                     price: "R$ " + document.getElementById('newPrice').value,
                     pro, date, time, status: 'confirmado', origin: 'manual', timestamp: new Date().toISOString()
