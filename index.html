@@ -41,7 +41,7 @@
 
         /* MODAL */
         .booking-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 43, 44, 0.95); backdrop-filter: blur(10px); z-index: 10001; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; padding: 20px; }
-        .booking-modal { width: 90%; max-width: 500px; background: var(--bg-dark); border: 1px solid var(--highlight); padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); max-height: 85vh; display: flex; flex-direction: column; position: relative; transform: translateY(50px); }
+        .booking-modal { width: 90%; max-width: 550px; background: var(--bg-dark); border: 1px solid var(--highlight); padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); max-height: 90vh; display: flex; flex-direction: column; position: relative; transform: translateY(50px); }
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 20px; flex-shrink: 0; }
         .modal-body { overflow-y: auto; flex: 1; min-height: 0; padding-right: 5px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
         .modal-body::-webkit-scrollbar { width: 4px; }
@@ -73,10 +73,13 @@
         .time-slot.selected { background: var(--selection); color: #fff; border-color: var(--selection); }
         .time-slot.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; pointer-events: none; background: rgba(255,0,0,0.1); border-color: transparent; }
 
+        /* Atualização Inputs */
         .client-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
         .input-full { grid-column: span 2; }
-        .form-input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--accent); color: var(--highlight); border-radius: 4px; font-family: var(--font-body); }
+        .form-input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--accent); color: var(--highlight); border-radius: 4px; font-family: var(--font-body); transition: 0.3s; }
         .form-input::placeholder { color: rgba(255,255,255,0.3); }
+        .form-input:focus { border-color: var(--highlight); outline: none; background: rgba(255,255,255,0.1); }
+        .form-input[readonly] { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.1); color: var(--accent); cursor: not-allowed !important; }
 
         .confirm-btn { width: 100%; padding: 18px; background: var(--bg-darker); border: 1px solid var(--highlight); color: var(--highlight); font-family: var(--font-display); font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0; }
         .confirm-btn:hover { background: var(--highlight); color: var(--bg-dark); }
@@ -221,10 +224,16 @@
 
                     <div class="step-label">05. SEUS DADOS</div>
                     <div class="client-inputs">
-                        <input type="text" id="clientName" class="form-input" placeholder="Seu Nome Completo">
-                        <input type="tel" id="clientPhone" class="form-input" placeholder="Seu WhatsApp (11) 9...">
-                        <input type="text" id="clientAddress" class="form-input input-full" placeholder="Endereço">
-                        <input type="text" id="clientDistrict" class="form-input input-full" placeholder="Bairro">
+                        <input type="text" id="clientName" class="form-input input-full" placeholder="Seu Nome Completo">
+                        <input type="tel" id="clientPhone" class="form-input input-full" placeholder="(DD) 00000-0000" maxlength="15">
+                        
+                        <input type="text" id="clientCep" class="form-input" placeholder="CEP (somente números)" maxlength="9">
+                        <input type="number" id="clientNumber" class="form-input" placeholder="Número">
+                        
+                        <input type="text" id="clientAddress" class="form-input input-full" placeholder="Endereço (Preenchimento Automático)" readonly>
+                        
+                        <input type="text" id="clientDistrict" class="form-input" placeholder="Bairro" readonly>
+                        <input type="text" id="clientCity" class="form-input" placeholder="Cidade" readonly>
                     </div>
 
                     <button class="confirm-btn hover-trigger">CONFIRMAR AGENDAMENTO</button>
@@ -379,6 +388,51 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
+
+        // --- LÓGICA CEP E TELEFONE ---
+        
+        // Formatar Telefone automaticamente
+        const phoneInput = document.getElementById('clientPhone');
+        phoneInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            if (value.length > 2) {
+                value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+            }
+            if (value.length > 9) {
+                value = `${value.slice(0, 9)}-${value.slice(9)}`;
+            }
+            e.target.value = value;
+        });
+
+        // API CEP (ViaCEP)
+        const cepInput = document.getElementById('clientCep');
+        cepInput.addEventListener('blur', async function() {
+            let cep = this.value.replace(/\D/g, '');
+            if(cep.length === 8) {
+                document.getElementById('clientAddress').placeholder = "Buscando...";
+                try {
+                    const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                    const data = await response.json();
+                    if(!data.erro) {
+                        document.getElementById('clientAddress').value = data.logradouro;
+                        document.getElementById('clientDistrict').value = data.bairro;
+                        document.getElementById('clientCity').value = `${data.localidade} - ${data.uf}`;
+                        // Foca no número para o usuário digitar
+                        document.getElementById('clientNumber').focus();
+                    } else {
+                        alert("CEP não encontrado.");
+                        document.getElementById('clientAddress').placeholder = "Endereço";
+                        document.getElementById('clientAddress').value = "";
+                    }
+                } catch(e) {
+                    console.error("Erro CEP:", e);
+                    document.getElementById('clientAddress').placeholder = "Endereço";
+                }
+            }
+        });
+
+        // -----------------------------
 
         async function loadBarbers() {
             const container = document.getElementById('pros-container');
@@ -568,12 +622,18 @@
             const pro = document.querySelector('.pro-card.selected')?.dataset.pro;
             const date = document.querySelector('.date-chip.selected')?.dataset.value;
             const time = document.querySelector('.time-slot.selected')?.dataset.time;
+            
+            // Dados cliente atualizados
             const clientName = document.getElementById('clientName').value;
             const clientPhone = document.getElementById('clientPhone').value;
+            const clientCep = document.getElementById('clientCep').value;
             const clientAddress = document.getElementById('clientAddress').value;
+            const clientNumber = document.getElementById('clientNumber').value;
             const clientDistrict = document.getElementById('clientDistrict').value;
+            const clientCity = document.getElementById('clientCity').value;
 
-            if (!serviceEl || !pro || !date || !time || !clientName || !clientPhone) {
+            // Validação simples
+            if (!serviceEl || !pro || !date || !time || !clientName || !clientPhone || !clientAddress) {
                 btn.innerText = "PREENCHA TUDO";
                 setTimeout(() => btn.innerText = "CONFIRMAR", 1000);
                 return;
@@ -600,10 +660,15 @@
             const serviceName = parts[0].trim();
             const servicePrice = parts.length > 1 ? parts[1].replace(')', '') : 'R$ 00';
 
+            // Monta endereço completo
+            const fullAddress = `${clientAddress}, ${clientNumber} - ${clientDistrict}, ${clientCity} (CEP: ${clientCep})`;
+
             try {
                 await addDoc(collection(db, "agendamentos"), {
                     service: serviceName, price: servicePrice, pro: pro, date: date, time: time,
-                    clientName: clientName, clientPhone: clientPhone, clientAddress: clientAddress, clientDistrict: clientDistrict,
+                    clientName: clientName, 
+                    clientPhone: clientPhone, 
+                    clientAddress: fullAddress, // Salva o endereço completo
                     status: 'confirmado', origin: 'web', timestamp: new Date().toISOString()
                 });
 
@@ -614,8 +679,8 @@
                 document.getElementById('ticketDate').innerText = date;
                 document.getElementById('ticketTime').innerText = time;
 
-                const telefoneBarbearia = "5581999915240"; 
-                const texto = `Olá! Acabei de agendar pelo site:\n\n✅ *CONFIRMADO*\n👤 *${clientName}*\n💈 ${serviceName}\n✂️ ${pro}\n📅 ${date} às ${time}`;
+                const telefoneBarbearia = "55819999152405"; 
+                const texto = `Olá! Acabei de agendar pelo site:\n\n✅ *CONFIRMADO*\n👤 *${clientName}*\n💈 ${serviceName}\n✂️ ${pro}\n📅 ${date} às ${time}\n📍 *Endereço Cliente:* ${fullAddress}`;
                 document.getElementById('btnZapLink').href = `https://wa.me/${telefoneBarbearia}?text=${encodeURIComponent(texto)}`;
 
                 document.getElementById('successTicket').style.display = 'block';
