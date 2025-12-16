@@ -495,15 +495,15 @@
                 allAppointments = [];
                 snap.forEach(d => allAppointments.push({ id: d.id, ...d.data() }));
                 renderAgenda();
-                updateFinance(); // Atualiza financeiro ao mudar agendamentos
+                updateFinance();
                 generateClientReport();
             });
 
-            // Puxa Transações Manuais (Nova Collection)
+            // Puxa Transações Manuais
             onSnapshot(query(collection(db, "transacoes"), orderBy("timestamp", "desc")), (snap) => {
                 allTransactions = [];
                 snap.forEach(d => allTransactions.push({ id: d.id, ...d.data() }));
-                updateFinance(); // Atualiza financeiro ao mudar transações
+                updateFinance();
             });
 
             // Puxa Barbeiros
@@ -640,7 +640,6 @@
                         pro, date, time, status: 'confirmado', origin: 'manual', timestamp: new Date().toISOString()
                     };
 
-                    // Se for edição e o horário mudou, apaga o antigo
                     if(id && id !== customId) {
                         await deleteDoc(doc(db, "agendamentos", id));
                     }
@@ -655,7 +654,7 @@
             }
         };
 
-        // --- LÓGICA FINANCEIRA AVANÇADA (FLUXO DE CAIXA) ---
+        // --- LÓGICA FINANCEIRA AVANÇADA (CORRIGIDA) ---
         
         window.openFinModal = (type) => {
             document.getElementById('modalFinance').style.display = 'flex';
@@ -676,10 +675,20 @@
 
             if(!desc || !valStr || !dateIso) return window.showToast("Preencha todos campos", "error");
 
+            // CORREÇÃO: Limpa a máscara e converte para número antes de salvar
+            let cleanedValue = valStr.replace('R$ ', '').replace(/\./g, '').replace(',', '.');
+            let valueToSave = parseFloat(cleanedValue);
+            
+            if (isNaN(valueToSave) || valueToSave <= 0) {
+                return window.showToast("Valor inválido.", "error");
+            }
+
             try {
                 await addDoc(collection(db, "transacoes"), {
                     type, description: desc, category: cat,
-                    value: valStr, date: dateIso,
+                    value: valueToSave, // Salva numero puro
+                    valueDisplay: valStr, // Salva formatado para exibição
+                    date: dateIso,
                     timestamp: new Date().toISOString()
                 });
                 window.showToast("Transação salva!");
@@ -726,7 +735,7 @@
 
             // 2. Filtrar Transações Manuais
             const transactionsFiltered = allTransactions.filter(tr => {
-                const d = new Date(tr.date + "T12:00:00"); // Fix fuso
+                const d = new Date(tr.date + "T12:00:00"); 
                 if(period === 'today') return isSameDay(d, now);
                 if(period === 'week') return isSameWeek(d);
                 if(period === 'month') return isSameMonth(d, now);
@@ -734,7 +743,6 @@
                 return true;
             });
 
-            // 3. Unificar e Calcular
             let totalIn = 0;
             let totalOut = 0;
             let unifiedList = [];
@@ -748,7 +756,6 @@
                 
                 totalIn += price;
                 
-                // Stats para gráfico
                 statsBarber[app.pro] = (statsBarber[app.pro] || 0) + price;
                 const sName = app.service.split('(')[0].trim();
                 statsService[sName] = (statsService[sName] || 0) + price;
@@ -765,16 +772,18 @@
                 });
             });
 
-            // Processa Transações Manuais (Se houver filtro de barbeiro, ignora manuais gerais ou não? 
-            // Assumindo que manuais são da loja, se filtrar barbeiro, esconde manuais para focar na comissão dele)
+            // Processa Transações Manuais
             if (proFilter === 'all') {
                 transactionsFiltered.forEach(tr => {
-                    let val = parseFloat((tr.value||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
+                    // Tenta ler valor numérico, senão tenta limpar string antiga
+                    let val = tr.value;
+                    if (typeof val === 'string') {
+                         val = parseFloat(tr.value.replace(/[^0-9,.]/g, '').replace(',', '.'));
+                    }
                     if(isNaN(val)) val = 0;
 
                     if(tr.type === 'receita') {
                         totalIn += val;
-                        // Opcional: Adicionar a "Outros" no gráfico de pizza
                         statsService['Outros/Vendas'] = (statsService['Outros/Vendas'] || 0) + val;
                     } else {
                         totalOut += val;
@@ -794,7 +803,6 @@
                 });
             }
 
-            // Atualiza KPIs
             document.getElementById('finTotalIn').innerText = `R$ ${totalIn.toFixed(2)}`;
             document.getElementById('finTotalOut').innerText = `R$ ${totalOut.toFixed(2)}`;
             const balance = totalIn - totalOut;
@@ -802,8 +810,7 @@
             elBal.innerText = `R$ ${balance.toFixed(2)}`;
             elBal.style.color = balance >= 0 ? 'var(--success)' : 'var(--danger)';
 
-            // Renderiza Tabela Unificada
-            unifiedList.sort((a,b) => b.rawDate - a.rawDate); // Mais recentes primeiro
+            unifiedList.sort((a,b) => b.rawDate - a.rawDate);
             const tbody = document.getElementById('tableFinance');
             tbody.innerHTML = '';
             
@@ -811,7 +818,7 @@
                 const colorClass = item.type === 'receita' ? 'text-green' : 'text-red';
                 const sign = item.type === 'receita' ? '+' : '-';
                 const actionBtn = item.isApp 
-                    ? `<button class="icon-btn" style="opacity:0.5; cursor:default;"><i class="fas fa-lock"></i></button>` // Agendamento edita na agenda
+                    ? `<button class="icon-btn" style="opacity:0.5; cursor:default;"><i class="fas fa-lock"></i></button>`
                     : `<button class="icon-btn btn-trash" onclick="deleteTransaction('${item.id}')"><i class="fas fa-trash"></i></button>`;
 
                 tbody.innerHTML += `
@@ -829,7 +836,7 @@
             updateCharts(statsBarber, statsService);
         };
 
-        // --- OUTRAS FUNÇÕES (Equipe, Cliente, Modais etc) MANTIDAS IGUAIS ---
+        // --- OUTRAS FUNÇÕES ---
         
         function extractDistrictFromAddress(fullAddress) {
             if (!fullAddress) return '-';
@@ -901,7 +908,6 @@
             });
         };
 
-        // Funções de Modal e Utilitários já existentes
         window.openAppModal = (type) => {
             document.getElementById('modalApp').style.display = 'flex';
             document.getElementById('appId').value = '';
