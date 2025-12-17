@@ -464,6 +464,60 @@
         let chartBar = null;
         let chartPie = null;
 
+        // HELPER FUNCTIONS (Moved to top)
+        function maskPhone(el) {
+            let v = el.value.replace(/\D/g, "");
+            v = v.replace(/^(\d\d)(\d)/g, "($1) $2");
+            v = v.replace(/(\d{5})(\d)/, "$1-$2");
+            el.value = v.slice(0, 15);
+        }
+        window.maskPhone = maskPhone;
+
+        function maskMoney(el) {
+            let v = el.value.replace(/\D/g, "");
+            v = (v/100).toFixed(2) + "";
+            v = v.replace(".", ",");
+            v = v.replace(/(\d)(\d{3})(\d{3}),/g, "$1.$2.$3,");
+            v = v.replace(/(\d)(\d{3}),/g, "$1.$2,");
+            el.value = "R$ " + v;
+        }
+        window.maskMoney = maskMoney;
+
+        function showToast(msg, type='success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        window.showToast = showToast;
+
+        function generateId(d, t, p) {
+            return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
+        }
+
+        function extractDistrictFromAddress(fullAddress) {
+            if (!fullAddress) return '-';
+            if (fullAddress.includes('-')) {
+                const parts = fullAddress.split('-');
+                return parts[1].split(',')[0].trim();
+            }
+            return fullAddress.split(',')[0].substring(0, 20) + '...';
+        }
+
+        function updateCharts(bData, sData) {
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            if(chartBar) chartBar.destroy();
+            chartBar = new Chart(ctxBar, { type: 'bar', data: { labels: Object.keys(bData), datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#2ecc71', borderRadius: 6 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:'#333'}}, x:{grid:{display:false}}} } });
+            if(chartPie) chartPie.destroy();
+            chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
+        }
+
         // AUTH
         onAuthStateChanged(auth, (user) => {
             if (user) {
@@ -521,40 +575,7 @@
             });
         }
 
-        // --- MÁSCARAS & UX ---
-        window.maskPhone = (el) => {
-            let v = el.value.replace(/\D/g, "");
-            v = v.replace(/^(\d\d)(\d)/g, "($1) $2");
-            v = v.replace(/(\d{5})(\d)/, "$1-$2");
-            el.value = v.slice(0, 15);
-        };
-
-        window.maskMoney = (el) => {
-            let v = el.value.replace(/\D/g, "");
-            v = (v/100).toFixed(2) + "";
-            v = v.replace(".", ",");
-            v = v.replace(/(\d)(\d{3})(\d{3}),/g, "$1.$2.$3,");
-            v = v.replace(/(\d)(\d{3}),/g, "$1.$2,");
-            el.value = "R$ " + v;
-        };
-
-        window.showToast = (msg, type='success') => {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.animation = 'fadeOut 0.3s forwards';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        };
-
-        // --- AGENDA & SALVAMENTO (ID UNICO) ---
-        const generateId = (d, t, p) => {
-            return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
-        };
-
+        // --- RENDER AGENDA ---
         window.renderAgenda = () => {
             const tbody = document.getElementById('tableAgenda');
             const dateInput = document.getElementById('dateFilter').value;
@@ -591,6 +612,8 @@
             document.getElementById('pendingCount').innerText = pen;
             document.getElementById('confirmedCount').innerText = conf;
         };
+
+        window.resetDateFilter = () => { document.getElementById('dateFilter').valueAsDate = new Date(); renderAgenda(); };
 
         window.saveAppointmentData = async () => {
             const id = document.getElementById('appId').value;
@@ -654,26 +677,6 @@
             }
         };
 
-        // --- GRAFICOS E HELPERS DEFINIDOS ANTES DO USO ---
-        
-        function updateCharts(bData, sData) {
-            const ctxBar = document.getElementById('barChart').getContext('2d');
-            const ctxPie = document.getElementById('pieChart').getContext('2d');
-            if(chartBar) chartBar.destroy();
-            chartBar = new Chart(ctxBar, { type: 'bar', data: { labels: Object.keys(bData), datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#2ecc71', borderRadius: 6 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:'#333'}}, x:{grid:{display:false}}} } });
-            if(chartPie) chartPie.destroy();
-            chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
-        }
-
-        function extractDistrictFromAddress(fullAddress) {
-            if (!fullAddress) return '-';
-            if (fullAddress.includes('-')) {
-                const parts = fullAddress.split('-');
-                return parts[1].split(',')[0].trim();
-            }
-            return fullAddress.split(',')[0].substring(0, 20) + '...';
-        }
-
         // --- LÓGICA FINANCEIRA AVANÇADA (CORRIGIDA) ---
         
         window.openFinModal = (type) => {
@@ -695,7 +698,6 @@
 
             if(!desc || !valStr || !dateIso) return window.showToast("Preencha todos campos", "error");
 
-            // CORREÇÃO CRÍTICA: Limpa a máscara e converte para número
             let cleanedValue = valStr.replace('R$ ', '').replace(/\./g, '').replace(',', '.');
             let valueToSave = parseFloat(cleanedValue);
             
@@ -706,8 +708,8 @@
             try {
                 await addDoc(collection(db, "transacoes"), {
                     type, description: desc, category: cat,
-                    value: valueToSave, // Salva numero puro
-                    valueDisplay: valStr, // Salva formatado para exibição
+                    value: valueToSave, 
+                    valueDisplay: valStr, 
                     date: dateIso,
                     timestamp: new Date().toISOString()
                 });
@@ -742,7 +744,6 @@
             const proFilter = document.getElementById('filterPro').value;
             const now = new Date();
             
-            // 1. Filtrar Agendamentos (Receita de Serviço)
             const appointmentsFiltered = allAppointments.filter(app => {
                 if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
                 if (proFilter !== 'all' && app.pro !== proFilter) return false;
@@ -756,7 +757,6 @@
                 return true;
             });
 
-            // 2. Filtrar Transações Manuais
             const transactionsFiltered = allTransactions.filter(tr => {
                 const d = new Date(tr.date + "T12:00:00"); 
                 if(period === 'today') return isSameDay(d, now);
@@ -772,7 +772,6 @@
             const statsBarber = {};
             const statsService = {};
 
-            // Processa Agendamentos
             appointmentsFiltered.forEach(app => {
                 let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
                 if(isNaN(price)) price = 0;
@@ -795,10 +794,8 @@
                 });
             });
 
-            // Processa Transações Manuais
             if (proFilter === 'all') {
                 transactionsFiltered.forEach(tr => {
-                    // CORREÇÃO: Tenta ler valor numérico, senão tenta limpar string antiga
                     let val = tr.value;
                     if (typeof val === 'string') {
                          val = parseFloat(tr.value.replace(/[^0-9,.]/g, '').replace(',', '.'));
@@ -942,6 +939,63 @@
                 c.innerHTML += `<div class="team-card"><div class="team-actions"><i class="fas fa-pen opt-btn" onclick="window.openBarberModal('${b.id}')"></i><i class="fas fa-times opt-btn" style="color:var(--danger)" onclick="window.delBarber('${b.id}')"></i></div><img src="${photo}" class="team-img"><h4 class="team-name">${b.name}</h4><span class="team-role">Barbeiro</span></div>`;
             });
         }
+        
+        window.updateBarberSelect = () => {
+            const sel = document.getElementById('newPro');
+            sel.innerHTML = '';
+            allBarbers.forEach(b => sel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
+        };
+        window.setStatus = async (id, st) => {
+            await updateDoc(doc(db, "agendamentos", id), { status: st });
+            window.showToast("Status atualizado");
+        };
+        window.delApp = async (id) => { 
+            if(confirm("Apagar registro?")) {
+                await deleteDoc(doc(db, "agendamentos", id));
+                window.showToast("Apagado com sucesso");
+            }
+        };
+        window.nav = (tab, el) => {
+            document.querySelectorAll('.view-section').forEach(d => d.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(d => d.classList.remove('active'));
+            document.querySelectorAll('.m-nav-item').forEach(d => d.classList.remove('active'));
+            document.getElementById('view-' + tab).classList.add('active');
+            if(el) el.classList.add('active');
+            if(tab === 'financeiro') updateFinance();
+            if(tab === 'clientes') generateClientReport();
+        };
+        window.openReminderModal = () => {
+            const container = document.getElementById('reminderListContainer');
+            container.innerHTML = '';
+            const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+            const day = String(tmr.getDate()).padStart(2, '0'); const month = String(tmr.getMonth() + 1).padStart(2, '0');
+            const targetDate = `${day}/${month}`; 
+            const apps = allAppointments.filter(a => a.date === targetDate && a.service !== 'BLOQUEIO' && a.status !== 'cancelado').sort((a,b) => a.time.localeCompare(b.time));
+            if(apps.length === 0) { container.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">Nenhum cliente agendado para amanhã.</p>'; } else {
+                apps.forEach(app => {
+                    let phoneRaw = app.clientPhone || ""; let phoneClean = phoneRaw.replace(/\D/g, "");
+                    const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}*. Tudo certo? 👊`;
+                    const link = `https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`;
+                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${app.time} - ${app.clientName}</h4><p>${app.service} com ${app.pro}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
+                });
+            }
+            document.getElementById('modalReminders').style.display = 'flex';
+        };
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+        window.toggleBlockMode = () => {
+            const type = document.getElementById('entryType').value;
+            const isBlock = type === 'bloqueio';
+            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
+            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('fullDayCheck').checked = false;
+            toggleTimeInputs();
+        };
+        window.toggleTimeInputs = () => {
+            const fullDay = document.getElementById('fullDayCheck').checked;
+            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
+            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
+        };
     </script>
 </body>
 </html>
