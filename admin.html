@@ -11,24 +11,18 @@
 
     <style>
         :root {
-            /* Paleta Premium */
             --bg-dark: #1a2b2c;
             --bg-sidebar: #132021;
             --bg-card: #243b3c;
-            
             --text-main: #e0e6e7;
             --text-muted: #89949c;
-            
             --highlight: #ffffff;
             --accent: #8c9ca4;
-            
-            /* Cores de Status */
             --success: #27ae60;
             --warning: #f39c12;
             --danger: #c0392b;
             --info: #2980b9;
             --whatsapp: #25D366;
-
             --font-display: 'Italiana', serif; 
             --font-body: 'Manrope', sans-serif;
         }
@@ -115,7 +109,6 @@
         .btn-edit { background: rgba(52, 152, 219, 0.1); color: #3498db; } .btn-edit:hover { background: #3498db; color: #fff; }
         .btn-trash { background: rgba(192, 57, 43, 0.1); color: #e74c3c; } .btn-trash:hover { background: #e74c3c; color: #fff; }
 
-        /* UTILITÁRIOS DE COR TEXTO */
         .text-green { color: var(--success) !important; }
         .text-red { color: var(--danger) !important; }
 
@@ -225,14 +218,14 @@
             <div class="form-grid">
                 <div class="span-2">
                     <label class="f-label">Ação</label>
-                    <select id="entryType" class="form-control" onchange="toggleBlockMode()">
+                    <select id="entryType" class="form-control" onchange="window.toggleBlockMode()">
                         <option value="agendamento">Agendar Cliente</option>
                         <option value="bloqueio">Bloquear Horário</option>
                     </select>
                 </div>
 
                 <div class="span-2 field-client"><input type="text" id="newClient" class="form-control" placeholder="Nome do Cliente"></div>
-                <div class="span-2 field-client"><input type="text" id="newPhone" class="form-control" placeholder="Telefone (11) 9..." onkeyup="maskPhone(this)"></div>
+                <div class="span-2 field-client"><input type="text" id="newPhone" class="form-control" placeholder="Telefone (11) 9..." onkeyup="window.maskPhone(this)"></div>
                 
                 <div class="span-2 field-client">
                     <label class="f-label">Endereço Completo</label>
@@ -255,14 +248,14 @@
                 
                 <div id="timeInputsGroup"><input type="text" id="timeStart" class="form-control" placeholder="Hora Início (Ex: 13:00)"></div>
                 <div id="timeInputsGroupEnd" style="display:none;"><input type="text" id="timeEnd" class="form-control" placeholder="Hora Fim (Ex: 16:00)"></div>
-                <div class="span-2 field-block" style="display:none;"><label class="check-group"><input type="checkbox" id="fullDayCheck" onchange="toggleTimeInputs()"><span>Bloquear o dia inteiro (09h - 19h)</span></label></div>
+                <div class="span-2 field-block" style="display:none;"><label class="check-group"><input type="checkbox" id="fullDayCheck" onchange="window.toggleTimeInputs()"><span>Bloquear o dia inteiro (09h - 19h)</span></label></div>
                 
-                <div class="span-2 field-client"><input type="text" id="newPrice" class="form-control" placeholder="Valor (R$)" onkeyup="maskMoney(this)"></div>
+                <div class="span-2 field-client"><input type="text" id="newPrice" class="form-control" placeholder="Valor (R$)" onkeyup="window.maskMoney(this)"></div>
             </div>
             
             <div class="modal-footer">
-                <button class="btn-ghost" onclick="closeModal('modalApp')">Cancelar</button>
-                <button class="btn-primary" style="width:auto; padding: 0 40px;" onclick="saveAppointmentData()">Salvar</button>
+                <button class="btn-ghost" onclick="window.closeModal('modalApp')">Cancelar</button>
+                <button class="btn-primary" style="width:auto; padding: 0 40px;" onclick="window.saveAppointmentData()">Salvar</button>
             </div>
         </div>
     </div>
@@ -279,7 +272,7 @@
                 </div>
                 <div>
                     <label class="f-label">Valor (R$)</label>
-                    <input type="text" id="finValue" class="form-control" placeholder="0,00" onkeyup="maskMoney(this)">
+                    <input type="text" id="finValue" class="form-control" placeholder="0,00" onkeyup="window.maskMoney(this)">
                 </div>
                 <div>
                     <label class="f-label">Data</label>
@@ -301,8 +294,8 @@
             </div>
             
             <div class="modal-footer">
-                <button class="btn-ghost" onclick="closeModal('modalFinance')">Cancelar</button>
-                <button class="btn-primary" onclick="saveTransaction()">Salvar</button>
+                <button class="btn-ghost" onclick="window.closeModal('modalFinance')">Cancelar</button>
+                <button class="btn-primary" onclick="window.saveTransaction()">Salvar</button>
             </div>
         </div>
     </div>
@@ -315,7 +308,7 @@
                 <div class="span-2"><label class="f-label">Nome Completo</label><input type="text" id="barberName" class="form-control" placeholder="Ex: Alex Silva"></div>
                 <div class="span-2"><label class="f-label">Foto de Perfil (URL)</label><input type="text" id="barberPhoto" class="form-control" placeholder="https://..."><small style="color:var(--text-muted)">Deixe em branco para usar avatar automático.</small></div>
             </div>
-            <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('modalBarber')">Cancelar</button><button class="btn-primary" style="width:auto; padding: 0 40px;" onclick="saveBarberData()">Salvar</button></div>
+            <div class="modal-footer"><button class="btn-ghost" onclick="window.closeModal('modalBarber')">Cancelar</button><button class="btn-primary" style="width:auto; padding: 0 40px;" onclick="window.saveBarberData()">Salvar</button></div>
         </div>
     </div>
 
@@ -323,15 +316,15 @@
         <div class="modal-content">
             <h3 class="modal-title">Confirmar Horários (Amanhã)</h3>
             <div id="reminderListContainer" class="reminder-list"></div>
-            <div class="modal-footer"><button class="btn-ghost" onclick="closeModal('modalReminders')">Fechar</button></div>
+            <div class="modal-footer"><button class="btn-ghost" onclick="window.closeModal('modalReminders')">Fechar</button></div>
         </div>
     </div>
 
     <div class="mobile-nav">
-        <div class="m-nav-item active" onclick="nav('agenda', this)"><i class="fas fa-calendar-alt"></i><span>Agenda</span></div>
-        <div class="m-nav-item" onclick="nav('financeiro', this)"><i class="fas fa-chart-line"></i><span>Finan.</span></div>
-        <div class="m-nav-item" onclick="nav('equipe', this)"><i class="fas fa-user-tie"></i><span>Equipe</span></div>
-        <div class="m-nav-item" onclick="nav('clientes', this)"><i class="fas fa-users"></i><span>Clientes</span></div>
+        <div class="m-nav-item active" onclick="window.nav('agenda', this)"><i class="fas fa-calendar-alt"></i><span>Agenda</span></div>
+        <div class="m-nav-item" onclick="window.nav('financeiro', this)"><i class="fas fa-chart-line"></i><span>Finan.</span></div>
+        <div class="m-nav-item" onclick="window.nav('equipe', this)"><i class="fas fa-user-tie"></i><span>Equipe</span></div>
+        <div class="m-nav-item" onclick="window.nav('clientes', this)"><i class="fas fa-users"></i><span>Clientes</span></div>
         <div class="m-nav-item logout-m" id="btnLogoutMobile"><i class="fas fa-sign-out-alt"></i><span>Sair</span></div>
     </div>
 
@@ -339,10 +332,10 @@
         <aside>
             <div class="brand">COMANDANTE</div>
             <nav>
-                <div class="nav-item active" onclick="nav('agenda', this)"><i class="fas fa-calendar-alt"></i> Agenda</div>
-                <div class="nav-item" onclick="nav('financeiro', this)"><i class="fas fa-chart-line"></i> Financeiro</div>
-                <div class="nav-item" onclick="nav('equipe', this)"><i class="fas fa-user-tie"></i> Equipe</div>
-                <div class="nav-item" onclick="nav('clientes', this)"><i class="fas fa-users"></i> Clientes</div>
+                <div class="nav-item active" onclick="window.nav('agenda', this)"><i class="fas fa-calendar-alt"></i> Agenda</div>
+                <div class="nav-item" onclick="window.nav('financeiro', this)"><i class="fas fa-chart-line"></i> Financeiro</div>
+                <div class="nav-item" onclick="window.nav('equipe', this)"><i class="fas fa-user-tie"></i> Equipe</div>
+                <div class="nav-item" onclick="window.nav('clientes', this)"><i class="fas fa-users"></i> Clientes</div>
                 <div class="nav-item logout" id="btnLogout"><i class="fas fa-sign-out-alt"></i> Sair</div>
             </nav>
         </aside>
@@ -352,10 +345,10 @@
                 <div class="page-header">
                     <div class="page-title"><h1>Agenda</h1><p>Visão geral</p></div>
                     <div class="controls">
-                        <button class="btn-small btn-warning" onclick="openReminderModal()"><i class="fab fa-whatsapp"></i> Lembretes</button>
-                        <input type="date" id="dateFilter" class="form-control" style="margin:0; width:auto;" onchange="renderAgenda()">
-                        <button class="btn-small btn-success" onclick="openAppModal('agendamento')"><i class="fas fa-plus"></i> Novo</button>
-                        <button class="btn-small btn-danger" onclick="openAppModal('bloqueio')"><i class="fas fa-lock"></i> Bloquear</button>
+                        <button class="btn-small btn-warning" onclick="window.openReminderModal()"><i class="fab fa-whatsapp"></i> Lembretes</button>
+                        <input type="date" id="dateFilter" class="form-control" style="margin:0; width:auto;" onchange="window.renderAgenda()">
+                        <button class="btn-small btn-success" onclick="window.openAppModal('agendamento')"><i class="fas fa-plus"></i> Novo</button>
+                        <button class="btn-small btn-danger" onclick="window.openAppModal('bloqueio')"><i class="fas fa-lock"></i> Bloquear</button>
                     </div>
                 </div>
                 <div class="kpi-row">
@@ -372,14 +365,14 @@
                 <div class="page-header">
                     <div class="page-title"><h1>Fluxo de Caixa</h1><p>Receitas e Despesas</p></div>
                     <div class="controls">
-                        <button class="btn-small btn-success" onclick="openFinModal('receita')"><i class="fas fa-plus"></i> Receita</button>
-                        <button class="btn-small btn-danger" onclick="openFinModal('despesa')"><i class="fas fa-minus"></i> Despesa</button>
+                        <button class="btn-small btn-success" onclick="window.openFinModal('receita')"><i class="fas fa-plus"></i> Receita</button>
+                        <button class="btn-small btn-danger" onclick="window.openFinModal('despesa')"><i class="fas fa-minus"></i> Despesa</button>
                     </div>
                 </div>
                 
                 <div class="filter-container">
-                    <div class="f-group"><label class="f-label">Período</label><select id="filterPeriod" class="f-select" onchange="updateFinance()"><option value="today">Hoje</option><option value="week">Esta Semana</option><option value="month" selected>Este Mês</option><option value="year">Este Ano</option><option value="all">Todo</option></select></div>
-                    <div class="f-group"><label class="f-label">Barbeiro (Apenas Agendamentos)</label><select id="filterPro" class="f-select" onchange="updateFinance()"><option value="all">Todos</option></select></div>
+                    <div class="f-group"><label class="f-label">Período</label><select id="filterPeriod" class="f-select" onchange="window.updateFinance()"><option value="today">Hoje</option><option value="week">Esta Semana</option><option value="month" selected>Este Mês</option><option value="year">Este Ano</option><option value="all">Todo</option></select></div>
+                    <div class="f-group"><label class="f-label">Barbeiro (Apenas Agendamentos)</label><select id="filterPro" class="f-select" onchange="window.updateFinance()"><option value="all">Todos</option></select></div>
                 </div>
 
                 <div class="kpi-row">
@@ -403,7 +396,7 @@
             </div>
 
             <div id="view-equipe" class="view-section">
-                <div class="page-header"><div class="page-title"><h1>Equipe</h1></div><button class="btn-small btn-success" onclick="openBarberModal()"><i class="fas fa-plus"></i> Novo</button></div>
+                <div class="page-header"><div class="page-title"><h1>Equipe</h1></div><button class="btn-small btn-success" onclick="window.openBarberModal()"><i class="fas fa-plus"></i> Novo</button></div>
                 <div id="teamContainer" class="team-wrapper"></div>
             </div>
 
@@ -411,8 +404,8 @@
                 <div class="page-header"><div class="page-title"><h1>Clientes</h1><p>Gestão de relacionamento</p></div></div>
                 
                 <div class="crm-controls">
-                    <input type="text" id="searchClientInput" class="crm-search" placeholder="🔍 Buscar por nome, telefone ou bairro..." onkeyup="generateClientReport()">
-                    <select id="sortClients" class="f-select" onchange="generateClientReport()" style="width: auto; min-width: 150px;">
+                    <input type="text" id="searchClientInput" class="crm-search" placeholder="🔍 Buscar por nome, telefone ou bairro..." onkeyup="window.generateClientReport()">
+                    <select id="sortClients" class="f-select" onchange="window.generateClientReport()" style="width: auto; min-width: 150px;">
                         <option value="visits">Mais Visitas</option>
                         <option value="total">Maior Gasto</option>
                         <option value="name">Nome A-Z</option>
@@ -443,7 +436,6 @@
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // CONFIG (INSIRA AQUI SUA API KEY)
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -464,26 +456,25 @@
         let chartBar = null;
         let chartPie = null;
 
-        // HELPER FUNCTIONS (Moved to top)
-        function maskPhone(el) {
+        // --- GLOBAL WINDOW BINDING FOR HTML ACCESS ---
+        
+        window.maskPhone = (el) => {
             let v = el.value.replace(/\D/g, "");
             v = v.replace(/^(\d\d)(\d)/g, "($1) $2");
             v = v.replace(/(\d{5})(\d)/, "$1-$2");
             el.value = v.slice(0, 15);
-        }
-        window.maskPhone = maskPhone;
+        };
 
-        function maskMoney(el) {
+        window.maskMoney = (el) => {
             let v = el.value.replace(/\D/g, "");
             v = (v/100).toFixed(2) + "";
             v = v.replace(".", ",");
             v = v.replace(/(\d)(\d{3})(\d{3}),/g, "$1.$2.$3,");
             v = v.replace(/(\d)(\d{3}),/g, "$1.$2,");
             el.value = "R$ " + v;
-        }
-        window.maskMoney = maskMoney;
+        };
 
-        function showToast(msg, type='success') {
+        window.showToast = (msg, type='success') => {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
@@ -493,8 +484,9 @@
                 toast.style.animation = 'fadeOut 0.3s forwards';
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
-        }
-        window.showToast = showToast;
+        };
+
+        // --- CORE FUNCTIONS ---
 
         function generateId(d, t, p) {
             return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
@@ -518,7 +510,7 @@
             chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
         }
 
-        // AUTH
+        // --- AUTH & INIT ---
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 document.getElementById('loginOverlay').style.display = 'none';
@@ -544,23 +536,18 @@
         document.getElementById('btnLogoutMobile').addEventListener('click', () => signOut(auth));
 
         function initData() {
-            // Puxa Agendamentos
             onSnapshot(query(collection(db, "agendamentos"), orderBy("timestamp", "desc")), (snap) => {
                 allAppointments = [];
                 snap.forEach(d => allAppointments.push({ id: d.id, ...d.data() }));
-                renderAgenda();
-                updateFinance();
-                generateClientReport();
+                window.renderAgenda();
+                window.updateFinance();
+                window.generateClientReport();
             });
-
-            // Puxa Transações Manuais
             onSnapshot(query(collection(db, "transacoes"), orderBy("timestamp", "desc")), (snap) => {
                 allTransactions = [];
                 snap.forEach(d => allTransactions.push({ id: d.id, ...d.data() }));
-                updateFinance();
+                window.updateFinance();
             });
-
-            // Puxa Barbeiros
             onSnapshot(collection(db, "barbers"), (snap) => {
                 allBarbers = [];
                 const sel = document.getElementById('filterPro');
@@ -570,12 +557,13 @@
                     allBarbers.push(b);
                     sel.innerHTML += `<option value="${b.name}">${b.name}</option>`;
                 });
-                renderTeam();
-                updateBarberSelect();
+                window.renderTeam(); // Make sure this is bound
+                window.updateBarberSelect();
             });
         }
 
-        // --- RENDER AGENDA ---
+        // --- EXPORTING FUNCTIONS TO WINDOW FOR HTML CLICK EVENTS ---
+
         window.renderAgenda = () => {
             const tbody = document.getElementById('tableAgenda');
             const dateInput = document.getElementById('dateFilter').value;
@@ -584,10 +572,12 @@
             tbody.innerHTML = '';
             
             const filtered = allAppointments.filter(app => app.date === dateFilter).sort((a,b) => a.time.localeCompare(b.time));
+            
+            if(filtered.length === 0) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted)">Sem agendamentos.</td></tr>';
+            
             let dayC=0, pen=0, conf=0;
 
-            if(filtered.length === 0) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted)">Sem agendamentos.</td></tr>';
-            else filtered.forEach(app => {
+            filtered.forEach(app => {
                 dayC++;
                 if(app.status === 'pendente') pen++;
                 if(app.status === 'confirmado') conf++;
@@ -613,7 +603,63 @@
             document.getElementById('confirmedCount').innerText = conf;
         };
 
-        window.resetDateFilter = () => { document.getElementById('dateFilter').valueAsDate = new Date(); renderAgenda(); };
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+        window.toggleBlockMode = () => {
+            const type = document.getElementById('entryType').value;
+            const isBlock = type === 'bloqueio';
+            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
+            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('fullDayCheck').checked = false;
+            window.toggleTimeInputs();
+        };
+
+        window.toggleTimeInputs = () => {
+            const fullDay = document.getElementById('fullDayCheck').checked;
+            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
+            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
+        };
+
+        window.updateBarberSelect = () => {
+            const sel = document.getElementById('newPro');
+            sel.innerHTML = '';
+            allBarbers.forEach(b => sel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
+        };
+
+        window.openAppModal = (type) => {
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = '';
+            document.getElementById('modalAppTitle').innerText = type === 'bloqueio' ? 'Bloquear Horário' : 'Novo Agendamento';
+            document.getElementById('entryType').value = type;
+            document.getElementById('newAddress').value = '';
+            window.updateBarberSelect();
+            const d = new Date();
+            document.getElementById('newDate').value = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+            window.toggleBlockMode();
+        };
+
+        window.editApp = (id) => {
+            const app = allAppointments.find(a => a.id === id);
+            if(!app) return;
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = id;
+            document.getElementById('modalAppTitle').innerText = 'Editar';
+            const isBlock = app.service === 'BLOQUEIO';
+            document.getElementById('entryType').value = isBlock ? 'bloqueio' : 'agendamento';
+            window.toggleBlockMode();
+            window.updateBarberSelect();
+            document.getElementById('newPro').value = app.pro;
+            document.getElementById('newDate').value = app.date;
+            document.getElementById('timeStart').value = app.time; 
+            if(!isBlock) {
+                document.getElementById('newClient').value = app.clientName;
+                document.getElementById('newPhone').value = app.clientPhone;
+                document.getElementById('newAddress').value = app.clientAddress || '';
+                document.getElementById('newService').value = app.service;
+                document.getElementById('newPrice').value = app.price.replace('R$ ','');
+            }
+        };
 
         window.saveAppointmentData = async () => {
             const id = document.getElementById('appId').value;
@@ -673,12 +719,10 @@
                 window.closeModal('modalApp');
             } catch (e) {
                 console.error(e);
-                window.showToast("Erro ao salvar.", "error");
+                window.showToast("Erro ao salvar: " + e.message, "error");
             }
         };
 
-        // --- LÓGICA FINANCEIRA AVANÇADA (CORRIGIDA) ---
-        
         window.openFinModal = (type) => {
             document.getElementById('modalFinance').style.display = 'flex';
             document.getElementById('finModalTitle').innerText = type === 'receita' ? 'Nova Receita' : 'Nova Despesa';
@@ -728,22 +772,22 @@
             }
         };
 
-        // Auxiliares de Data
-        function isSameDay(d1, d2) { return d1.toDateString() === d2.toDateString(); }
-        function isSameMonth(d1, d2) { return d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear(); }
-        function isSameYear(d1, d2) { return d1.getFullYear() === d2.getFullYear(); }
-        function isSameWeek(d) {
-            const today = new Date();
-            const start = new Date(today); start.setDate(today.getDate() - today.getDay());
-            const end = new Date(today); end.setDate(today.getDate() + (6 - today.getDay()));
-            return d >= start && d <= end;
-        }
-
         window.updateFinance = () => {
             const period = document.getElementById('filterPeriod').value;
             const proFilter = document.getElementById('filterPro').value;
             const now = new Date();
             
+            // Helper date check functions
+            const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
+            const isSameMonth = (d1, d2) => d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
+            const isSameYear = (d1, d2) => d1.getFullYear() === d2.getFullYear();
+            const isSameWeek = (d) => {
+                const today = new Date();
+                const start = new Date(today); start.setDate(today.getDate() - today.getDay());
+                const end = new Date(today); end.setDate(today.getDate() + (6 - today.getDay()));
+                return d >= start && d <= end;
+            };
+
             const appointmentsFiltered = allAppointments.filter(app => {
                 if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
                 if (proFilter !== 'all' && app.pro !== proFilter) return false;
@@ -775,13 +819,10 @@
             appointmentsFiltered.forEach(app => {
                 let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
                 if(isNaN(price)) price = 0;
-                
                 totalIn += price;
-                
                 statsBarber[app.pro] = (statsBarber[app.pro] || 0) + price;
                 const sName = app.service.split('(')[0].trim();
                 statsService[sName] = (statsService[sName] || 0) + price;
-
                 unifiedList.push({
                     dateDisplay: app.date,
                     rawDate: new Date(app.timestamp),
@@ -839,7 +880,7 @@
                 const sign = item.type === 'receita' ? '+' : '-';
                 const actionBtn = item.isApp 
                     ? `<button class="icon-btn" style="opacity:0.5; cursor:default;"><i class="fas fa-lock"></i></button>`
-                    : `<button class="icon-btn btn-trash" onclick="deleteTransaction('${item.id}')"><i class="fas fa-trash"></i></button>`;
+                    : `<button class="icon-btn btn-trash" onclick="window.deleteTransaction('${item.id}')"><i class="fas fa-trash"></i></button>`;
 
                 tbody.innerHTML += `
                     <tr>
@@ -932,19 +973,13 @@
             window.closeModal('modalBarber'); window.showToast("Profissional salvo!");
         };
         window.delBarber = async (id) => { if(confirm("Remover?")) { await deleteDoc(doc(db, "barbers", id)); window.showToast("Profissional removido"); } };
-        function renderTeam() {
+        window.renderTeam = () => {
             const c = document.getElementById('teamContainer'); c.innerHTML = '';
             allBarbers.forEach(b => {
                 const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
                 c.innerHTML += `<div class="team-card"><div class="team-actions"><i class="fas fa-pen opt-btn" onclick="window.openBarberModal('${b.id}')"></i><i class="fas fa-times opt-btn" style="color:var(--danger)" onclick="window.delBarber('${b.id}')"></i></div><img src="${photo}" class="team-img"><h4 class="team-name">${b.name}</h4><span class="team-role">Barbeiro</span></div>`;
             });
         }
-        
-        window.updateBarberSelect = () => {
-            const sel = document.getElementById('newPro');
-            sel.innerHTML = '';
-            allBarbers.forEach(b => sel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
-        };
         window.setStatus = async (id, st) => {
             await updateDoc(doc(db, "agendamentos", id), { status: st });
             window.showToast("Status atualizado");
@@ -961,41 +996,10 @@
             document.querySelectorAll('.m-nav-item').forEach(d => d.classList.remove('active'));
             document.getElementById('view-' + tab).classList.add('active');
             if(el) el.classList.add('active');
-            if(tab === 'financeiro') updateFinance();
-            if(tab === 'clientes') generateClientReport();
+            if(tab === 'financeiro') window.updateFinance();
+            if(tab === 'clientes') window.generateClientReport();
         };
-        window.openReminderModal = () => {
-            const container = document.getElementById('reminderListContainer');
-            container.innerHTML = '';
-            const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
-            const day = String(tmr.getDate()).padStart(2, '0'); const month = String(tmr.getMonth() + 1).padStart(2, '0');
-            const targetDate = `${day}/${month}`; 
-            const apps = allAppointments.filter(a => a.date === targetDate && a.service !== 'BLOQUEIO' && a.status !== 'cancelado').sort((a,b) => a.time.localeCompare(b.time));
-            if(apps.length === 0) { container.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">Nenhum cliente agendado para amanhã.</p>'; } else {
-                apps.forEach(app => {
-                    let phoneRaw = app.clientPhone || ""; let phoneClean = phoneRaw.replace(/\D/g, "");
-                    const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}*. Tudo certo? 👊`;
-                    const link = `https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`;
-                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${app.time} - ${app.clientName}</h4><p>${app.service} com ${app.pro}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
-                });
-            }
-            document.getElementById('modalReminders').style.display = 'flex';
-        };
-        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
-        window.toggleBlockMode = () => {
-            const type = document.getElementById('entryType').value;
-            const isBlock = type === 'bloqueio';
-            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
-            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
-            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
-            document.getElementById('fullDayCheck').checked = false;
-            toggleTimeInputs();
-        };
-        window.toggleTimeInputs = () => {
-            const fullDay = document.getElementById('fullDayCheck').checked;
-            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
-            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
-        };
+        window.resetDateFilter = () => { document.getElementById('dateFilter').valueAsDate = new Date(); window.renderAgenda(); };
     </script>
 </body>
 </html>
