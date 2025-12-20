@@ -12,18 +12,24 @@
 
     <style>
         :root {
+            /* Paleta Premium */
             --bg-dark: #1a2b2c;
             --bg-sidebar: #132021;
             --bg-card: #243b3c;
+            
             --text-main: #e0e6e7;
             --text-muted: #89949c;
+            
             --highlight: #ffffff;
             --accent: #8c9ca4;
+            
+            /* Cores de Status */
             --success: #27ae60;
             --warning: #f39c12;
             --danger: #c0392b;
             --info: #2980b9;
             --whatsapp: #25D366;
+
             --font-display: 'Italiana', serif; 
             --font-body: 'Manrope', sans-serif;
         }
@@ -111,6 +117,7 @@
         .btn-edit { background: rgba(52, 152, 219, 0.1); color: #3498db; } .btn-edit:hover { background: #3498db; color: #fff; }
         .btn-trash { background: rgba(192, 57, 43, 0.1); color: #e74c3c; } .btn-trash:hover { background: #e74c3c; color: #fff; }
 
+        /* UTILITÁRIOS DE COR TEXTO */
         .text-green { color: var(--success) !important; }
         .text-red { color: var(--danger) !important; }
 
@@ -466,6 +473,7 @@
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
+        // CONFIG (INSIRA AQUI SUA API KEY)
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -950,21 +958,21 @@
         };
         window.saveBarberData = async () => {
             const id = document.getElementById('barberId').value; const name = document.getElementById('barberName').value; const photo = document.getElementById('barberPhoto').value;
-            if(!name) return showToast("Nome obrigatório", "error");
+            if(!name) return window.showToast("Nome obrigatório", "error");
             const payload = { name, photo };
             if(id) await updateDoc(doc(db, "barbers", id), payload); else await addDoc(collection(db, "barbers"), payload);
-            closeModal('modalBarber'); showToast("Profissional salvo!");
+            window.closeModal('modalBarber'); window.showToast("Profissional salvo!");
         };
-        window.delBarber = async (id) => { if(confirm("Remover?")) { await deleteDoc(doc(db, "barbers", id)); showToast("Profissional removido"); } };
+        window.delBarber = async (id) => { if(confirm("Remover?")) { await deleteDoc(doc(db, "barbers", id)); window.showToast("Profissional removido"); } };
         
         window.setStatus = async (id, st) => {
             await updateDoc(doc(db, "agendamentos", id), { status: st });
-            showToast("Status atualizado");
+            window.showToast("Status atualizado");
         };
         window.delApp = async (id) => { 
             if(confirm("Apagar registro?")) {
                 await deleteDoc(doc(db, "agendamentos", id));
-                showToast("Apagado com sucesso");
+                window.showToast("Apagado com sucesso");
             }
         };
         window.nav = (tab, el) => {
@@ -973,8 +981,8 @@
             document.querySelectorAll('.m-nav-item').forEach(d => d.classList.remove('active'));
             document.getElementById('view-' + tab).classList.add('active');
             if(el) el.classList.add('active');
-            if(tab === 'financeiro') updateFinance();
-            if(tab === 'clientes') generateClientReport();
+            if(tab === 'financeiro') window.updateFinance();
+            if(tab === 'clientes') window.generateClientReport();
         };
         window.openReminderModal = () => {
             const container = document.getElementById('reminderListContainer');
@@ -997,13 +1005,13 @@
         // --- STORY GENERATOR (HTML2CANVAS) ---
         window.generateStoryImage = () => {
             const dateStr = document.getElementById('dateFilter').value;
-            if(!dateStr) return showToast("Selecione uma data na agenda", "error");
+            if(!dateStr) return window.showToast("Selecione uma data na agenda", "error");
             
             const [y, m, d] = dateStr.split('-');
             const formattedDate = `${d}/${m}`;
             
             // Atualiza Texto
-            document.getElementById('story-date-text').innerText = `SEXTA, ${formattedDate}`; // Idealmente pegar dia da semana real
+            document.getElementById('story-date-text').innerText = `AGENDA ${formattedDate}`;
 
             // Pega horários livres
             const container = document.getElementById('story-content');
@@ -1050,7 +1058,7 @@
                 // Esconde de volta
                 element.style.top = "-9999px";
                 element.style.left = "-9999px";
-                showToast("Story gerado com sucesso!");
+                window.showToast("Story gerado com sucesso!");
             });
         };
 
