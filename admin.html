@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Manrope:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
 
     <style>
         :root {
@@ -82,6 +83,7 @@
         .btn-success { background: var(--success); color: #fff; } .btn-success:hover { background: #219150; }
         .btn-danger { background: rgba(192, 57, 43, 0.2); color: var(--danger); border: 1px solid var(--danger); } .btn-danger:hover { background: var(--danger); color: #fff; }
         .btn-warning { background: rgba(243, 156, 18, 0.2); color: var(--warning); border: 1px solid var(--warning); } .btn-warning:hover { background: var(--warning); color: #fff; }
+        .btn-info { background: rgba(41, 128, 185, 0.2); color: var(--info); border: 1px solid var(--info); } .btn-info:hover { background: var(--info); color: #fff; }
 
         /* KPIs */
         .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; margin-bottom: 40px; }
@@ -157,6 +159,24 @@
         .btn-ghost:hover { border-color: var(--highlight); color: var(--highlight); }
         .check-group { display: flex; align-items: center; gap: 10px; color: var(--text-main); font-size: 0.9rem; margin-top: 10px; cursor: pointer; }
         .check-group input { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
+
+        /* TEMPLATE STORY INSTAGRAM (ESCONDIDO) */
+        #story-template { 
+            position: absolute; top: -9999px; left: -9999px; 
+            width: 1080px; height: 1920px; 
+            background: linear-gradient(180deg, #132021 0%, #1a2b2c 100%);
+            display: flex; flex-direction: column; align-items: center; padding: 100px;
+            color: #ffffff; font-family: 'Italiana', serif; text-align: center;
+        }
+        .story-header { margin-bottom: 80px; }
+        .story-logo { font-size: 60px; letter-spacing: 10px; font-weight: 700; margin-bottom: 20px; border-bottom: 2px solid #8c9ca4; padding-bottom: 20px; display: inline-block;}
+        .story-date { font-family: 'Manrope', sans-serif; font-size: 40px; color: #8c9ca4; text-transform: uppercase; letter-spacing: 5px; }
+        .story-grid { display: grid; grid-template-columns: 1fr; gap: 60px; width: 100%; }
+        .story-barber-col { background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; border: 2px solid rgba(255,255,255,0.1); }
+        .story-barber-name { font-size: 50px; margin-bottom: 30px; color: #ffffff; }
+        .story-hours-list { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .story-hour-tag { background: #e0e6e7; color: #132021; padding: 15px 30px; border-radius: 10px; font-size: 35px; font-weight: 700; font-family: 'Manrope', sans-serif; }
+        .story-footer { margin-top: auto; font-size: 35px; color: #8c9ca4; font-family: 'Manrope', sans-serif; letter-spacing: 2px; }
 
         /* LEMBRETES LISTA */
         .reminder-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
@@ -320,6 +340,15 @@
         </div>
     </div>
 
+    <div id="story-template">
+        <div class="story-header">
+            <div class="story-logo">COMANDANTE</div>
+            <div class="story-date" id="story-date-text">SEXTA, 20/12</div>
+        </div>
+        <div class="story-grid" id="story-content"></div>
+        <div class="story-footer">AGENDE AGORA: (81) 97329-5124</div>
+    </div>
+
     <div class="mobile-nav">
         <div class="m-nav-item active" onclick="window.nav('agenda', this)"><i class="fas fa-calendar-alt"></i><span>Agenda</span></div>
         <div class="m-nav-item" onclick="window.nav('financeiro', this)"><i class="fas fa-chart-line"></i><span>Finan.</span></div>
@@ -345,6 +374,7 @@
                 <div class="page-header">
                     <div class="page-title"><h1>Agenda</h1><p>Visão geral</p></div>
                     <div class="controls">
+                        <button class="btn-small btn-info" onclick="window.generateStoryImage()"><i class="fas fa-camera"></i> Gerar Story</button>
                         <button class="btn-small btn-warning" onclick="window.openReminderModal()"><i class="fab fa-whatsapp"></i> Lembretes</button>
                         <input type="date" id="dateFilter" class="form-control" style="margin:0; width:auto;" onchange="window.renderAgenda()">
                         <button class="btn-small btn-success" onclick="window.openAppModal('agendamento')"><i class="fas fa-plus"></i> Novo</button>
@@ -456,6 +486,29 @@
         let chartBar = null;
         let chartPie = null;
 
+        // HELPER FUNCTIONS (INTERNAL USE)
+        const generateId = (d, t, p) => {
+            return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
+        };
+
+        const extractDistrictFromAddress = (fullAddress) => {
+            if (!fullAddress) return '-';
+            if (fullAddress.includes('-')) {
+                const parts = fullAddress.split('-');
+                return parts[1].split(',')[0].trim();
+            }
+            return fullAddress.split(',')[0].substring(0, 20) + '...';
+        };
+
+        const updateCharts = (bData, sData) => {
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            if(chartBar) chartBar.destroy();
+            chartBar = new Chart(ctxBar, { type: 'bar', data: { labels: Object.keys(bData), datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#2ecc71', borderRadius: 6 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:'#333'}}, x:{grid:{display:false}}} } });
+            if(chartPie) chartPie.destroy();
+            chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
+        };
+
         // --- GLOBAL WINDOW BINDING FOR HTML ACCESS ---
         
         window.maskPhone = (el) => {
@@ -486,83 +539,37 @@
             }, 3000);
         };
 
-        // --- CORE FUNCTIONS ---
+        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
 
-        function generateId(d, t, p) {
-            return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
-        }
+        window.toggleTimeInputs = () => {
+            const fullDay = document.getElementById('fullDayCheck').checked;
+            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
+            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
+        };
 
-        function extractDistrictFromAddress(fullAddress) {
-            if (!fullAddress) return '-';
-            if (fullAddress.includes('-')) {
-                const parts = fullAddress.split('-');
-                return parts[1].split(',')[0].trim();
-            }
-            return fullAddress.split(',')[0].substring(0, 20) + '...';
-        }
+        window.toggleBlockMode = () => {
+            const type = document.getElementById('entryType').value;
+            const isBlock = type === 'bloqueio';
+            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
+            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
+            document.getElementById('fullDayCheck').checked = false;
+            window.toggleTimeInputs();
+        };
 
-        function updateCharts(bData, sData) {
-            const ctxBar = document.getElementById('barChart').getContext('2d');
-            const ctxPie = document.getElementById('pieChart').getContext('2d');
-            if(chartBar) chartBar.destroy();
-            chartBar = new Chart(ctxBar, { type: 'bar', data: { labels: Object.keys(bData), datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#2ecc71', borderRadius: 6 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:'#333'}}, x:{grid:{display:false}}} } });
-            if(chartPie) chartPie.destroy();
-            chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
-        }
+        window.updateBarberSelect = () => {
+            const sel = document.getElementById('newPro');
+            sel.innerHTML = '';
+            allBarbers.forEach(b => sel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
+        };
 
-        // --- AUTH & INIT ---
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                document.getElementById('loginOverlay').style.display = 'none';
-                document.getElementById('appContent').style.display = 'flex';
-                document.getElementById('dateFilter').valueAsDate = new Date();
-                initData();
-            } else {
-                document.getElementById('loginOverlay').style.display = 'flex';
-                document.getElementById('appContent').style.display = 'none';
-            }
-        });
-
-        document.getElementById('btnLogin').addEventListener('click', () => {
-            const email = document.getElementById('emailInput').value;
-            const pass = document.getElementById('passInput').value;
-            signInWithEmailAndPassword(auth, email, pass).catch(err => {
-                const el = document.getElementById('loginError');
-                el.style.display = 'block';
-                el.innerText = "Erro: " + err.code;
+        window.renderTeam = () => {
+            const c = document.getElementById('teamContainer'); c.innerHTML = '';
+            allBarbers.forEach(b => {
+                const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
+                c.innerHTML += `<div class="team-card"><div class="team-actions"><i class="fas fa-pen opt-btn" onclick="window.openBarberModal('${b.id}')"></i><i class="fas fa-times opt-btn" style="color:var(--danger)" onclick="window.delBarber('${b.id}')"></i></div><img src="${photo}" class="team-img"><h4 class="team-name">${b.name}</h4><span class="team-role">Barbeiro</span></div>`;
             });
-        });
-        document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
-        document.getElementById('btnLogoutMobile').addEventListener('click', () => signOut(auth));
-
-        function initData() {
-            onSnapshot(query(collection(db, "agendamentos"), orderBy("timestamp", "desc")), (snap) => {
-                allAppointments = [];
-                snap.forEach(d => allAppointments.push({ id: d.id, ...d.data() }));
-                window.renderAgenda();
-                window.updateFinance();
-                window.generateClientReport();
-            });
-            onSnapshot(query(collection(db, "transacoes"), orderBy("timestamp", "desc")), (snap) => {
-                allTransactions = [];
-                snap.forEach(d => allTransactions.push({ id: d.id, ...d.data() }));
-                window.updateFinance();
-            });
-            onSnapshot(collection(db, "barbers"), (snap) => {
-                allBarbers = [];
-                const sel = document.getElementById('filterPro');
-                sel.innerHTML = '<option value="all">Todos</option>';
-                snap.forEach(d => {
-                    const b = { id: d.id, ...d.data() };
-                    allBarbers.push(b);
-                    sel.innerHTML += `<option value="${b.name}">${b.name}</option>`;
-                });
-                window.renderTeam(); // Make sure this is bound
-                window.updateBarberSelect();
-            });
-        }
-
-        // --- EXPORTING FUNCTIONS TO WINDOW FOR HTML CLICK EVENTS ---
+        };
 
         window.renderAgenda = () => {
             const tbody = document.getElementById('tableAgenda');
@@ -601,30 +608,6 @@
             document.getElementById('dayCount').innerText = dayC;
             document.getElementById('pendingCount').innerText = pen;
             document.getElementById('confirmedCount').innerText = conf;
-        };
-
-        window.closeModal = (id) => document.getElementById(id).style.display = 'none';
-
-        window.toggleBlockMode = () => {
-            const type = document.getElementById('entryType').value;
-            const isBlock = type === 'bloqueio';
-            document.querySelectorAll('.field-client').forEach(el => el.style.display = isBlock ? 'none' : 'block');
-            document.querySelector('.field-block').style.display = isBlock ? 'block' : 'none';
-            document.getElementById('timeInputsGroupEnd').style.display = isBlock ? 'block' : 'none';
-            document.getElementById('fullDayCheck').checked = false;
-            window.toggleTimeInputs();
-        };
-
-        window.toggleTimeInputs = () => {
-            const fullDay = document.getElementById('fullDayCheck').checked;
-            document.getElementById('timeInputsGroup').style.display = fullDay ? 'none' : 'block';
-            document.getElementById('timeInputsGroupEnd').style.display = fullDay ? 'none' : 'block';
-        };
-
-        window.updateBarberSelect = () => {
-            const sel = document.getElementById('newPro');
-            sel.innerHTML = '';
-            allBarbers.forEach(b => sel.innerHTML += `<option value="${b.name}">${b.name}</option>`);
         };
 
         window.openAppModal = (type) => {
@@ -719,7 +702,7 @@
                 window.closeModal('modalApp');
             } catch (e) {
                 console.error(e);
-                window.showToast("Erro ao salvar: " + e.message, "error");
+                window.showToast("Erro ao salvar.", "error");
             }
         };
 
@@ -967,27 +950,21 @@
         };
         window.saveBarberData = async () => {
             const id = document.getElementById('barberId').value; const name = document.getElementById('barberName').value; const photo = document.getElementById('barberPhoto').value;
-            if(!name) return window.showToast("Nome obrigatório", "error");
+            if(!name) return showToast("Nome obrigatório", "error");
             const payload = { name, photo };
             if(id) await updateDoc(doc(db, "barbers", id), payload); else await addDoc(collection(db, "barbers"), payload);
-            window.closeModal('modalBarber'); window.showToast("Profissional salvo!");
+            closeModal('modalBarber'); showToast("Profissional salvo!");
         };
-        window.delBarber = async (id) => { if(confirm("Remover?")) { await deleteDoc(doc(db, "barbers", id)); window.showToast("Profissional removido"); } };
-        window.renderTeam = () => {
-            const c = document.getElementById('teamContainer'); c.innerHTML = '';
-            allBarbers.forEach(b => {
-                const photo = b.photo || `https://ui-avatars.com/api/?name=${b.name}&background=random`;
-                c.innerHTML += `<div class="team-card"><div class="team-actions"><i class="fas fa-pen opt-btn" onclick="window.openBarberModal('${b.id}')"></i><i class="fas fa-times opt-btn" style="color:var(--danger)" onclick="window.delBarber('${b.id}')"></i></div><img src="${photo}" class="team-img"><h4 class="team-name">${b.name}</h4><span class="team-role">Barbeiro</span></div>`;
-            });
-        }
+        window.delBarber = async (id) => { if(confirm("Remover?")) { await deleteDoc(doc(db, "barbers", id)); showToast("Profissional removido"); } };
+        
         window.setStatus = async (id, st) => {
             await updateDoc(doc(db, "agendamentos", id), { status: st });
-            window.showToast("Status atualizado");
+            showToast("Status atualizado");
         };
         window.delApp = async (id) => { 
             if(confirm("Apagar registro?")) {
                 await deleteDoc(doc(db, "agendamentos", id));
-                window.showToast("Apagado com sucesso");
+                showToast("Apagado com sucesso");
             }
         };
         window.nav = (tab, el) => {
@@ -996,10 +973,114 @@
             document.querySelectorAll('.m-nav-item').forEach(d => d.classList.remove('active'));
             document.getElementById('view-' + tab).classList.add('active');
             if(el) el.classList.add('active');
-            if(tab === 'financeiro') window.updateFinance();
-            if(tab === 'clientes') window.generateClientReport();
+            if(tab === 'financeiro') updateFinance();
+            if(tab === 'clientes') generateClientReport();
         };
-        window.resetDateFilter = () => { document.getElementById('dateFilter').valueAsDate = new Date(); window.renderAgenda(); };
+        window.openReminderModal = () => {
+            const container = document.getElementById('reminderListContainer');
+            container.innerHTML = '';
+            const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+            const day = String(tmr.getDate()).padStart(2, '0'); const month = String(tmr.getMonth() + 1).padStart(2, '0');
+            const targetDate = `${day}/${month}`; 
+            const apps = allAppointments.filter(a => a.date === targetDate && a.service !== 'BLOQUEIO' && a.status !== 'cancelado').sort((a,b) => a.time.localeCompare(b.time));
+            if(apps.length === 0) { container.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">Nenhum cliente agendado para amanhã.</p>'; } else {
+                apps.forEach(app => {
+                    let phoneRaw = app.clientPhone || ""; let phoneClean = phoneRaw.replace(/\D/g, "");
+                    const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}*. Tudo certo? 👊`;
+                    const link = `https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`;
+                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${app.time} - ${app.clientName}</h4><p>${app.service} com ${app.pro}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
+                });
+            }
+            document.getElementById('modalReminders').style.display = 'flex';
+        };
+
+        // --- STORY GENERATOR (HTML2CANVAS) ---
+        window.generateStoryImage = () => {
+            const dateStr = document.getElementById('dateFilter').value;
+            if(!dateStr) return showToast("Selecione uma data na agenda", "error");
+            
+            const [y, m, d] = dateStr.split('-');
+            const formattedDate = `${d}/${m}`;
+            
+            // Atualiza Texto
+            document.getElementById('story-date-text').innerText = `SEXTA, ${formattedDate}`; // Idealmente pegar dia da semana real
+
+            // Pega horários livres
+            const container = document.getElementById('story-content');
+            container.innerHTML = '';
+            
+            allBarbers.forEach(b => {
+                // Filtra ocupados
+                const busyTimes = allAppointments
+                    .filter(a => a.date === formattedDate && a.pro === b.name && a.status !== 'cancelado')
+                    .map(a => a.time);
+
+                // Gera HTML
+                let hoursHtml = '';
+                for(let i=9; i<=19; i++) {
+                    const t = (i<10?'0'+i:i) + ':00';
+                    if(!busyTimes.includes(t)) {
+                        hoursHtml += `<div class="story-hour-tag">${t}</div>`;
+                    }
+                }
+
+                if(hoursHtml) {
+                    container.innerHTML += `
+                        <div class="story-barber-col">
+                            <div class="story-barber-name">${b.name}</div>
+                            <div class="story-hours-list">${hoursHtml}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Gera Imagem
+            const element = document.getElementById("story-template");
+            // Traz para a tela temporariamente para renderizar
+            element.style.top = "0"; 
+            element.style.left = "0";
+            element.style.zIndex = "99999";
+
+            html2canvas(element).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `agenda-${formattedDate}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                
+                // Esconde de volta
+                element.style.top = "-9999px";
+                element.style.left = "-9999px";
+                showToast("Story gerado com sucesso!");
+            });
+        };
+
+        // --- INIT DATA ---
+        function initData() {
+            onSnapshot(query(collection(db, "agendamentos"), orderBy("timestamp", "desc")), (snap) => {
+                allAppointments = [];
+                snap.forEach(d => allAppointments.push({ id: d.id, ...d.data() }));
+                window.renderAgenda();
+                window.updateFinance();
+                window.generateClientReport();
+            });
+            onSnapshot(query(collection(db, "transacoes"), orderBy("timestamp", "desc")), (snap) => {
+                allTransactions = [];
+                snap.forEach(d => allTransactions.push({ id: d.id, ...d.data() }));
+                window.updateFinance();
+            });
+            onSnapshot(collection(db, "barbers"), (snap) => {
+                allBarbers = [];
+                const sel = document.getElementById('filterPro');
+                sel.innerHTML = '<option value="all">Todos</option>';
+                snap.forEach(d => {
+                    const b = { id: d.id, ...d.data() };
+                    allBarbers.push(b);
+                    sel.innerHTML += `<option value="${b.name}">${b.name}</option>`;
+                });
+                window.renderTeam();
+                window.updateBarberSelect();
+            });
+        }
     </script>
 </body>
 </html>
