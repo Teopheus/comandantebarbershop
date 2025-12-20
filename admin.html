@@ -12,24 +12,18 @@
 
     <style>
         :root {
-            /* Paleta Premium */
             --bg-dark: #1a2b2c;
             --bg-sidebar: #132021;
             --bg-card: #243b3c;
-            
             --text-main: #e0e6e7;
             --text-muted: #89949c;
-            
             --highlight: #ffffff;
             --accent: #8c9ca4;
-            
-            /* Cores de Status */
             --success: #27ae60;
             --warning: #f39c12;
             --danger: #c0392b;
             --info: #2980b9;
             --whatsapp: #25D366;
-
             --font-display: 'Italiana', serif; 
             --font-body: 'Manrope', sans-serif;
         }
@@ -117,7 +111,6 @@
         .btn-edit { background: rgba(52, 152, 219, 0.1); color: #3498db; } .btn-edit:hover { background: #3498db; color: #fff; }
         .btn-trash { background: rgba(192, 57, 43, 0.1); color: #e74c3c; } .btn-trash:hover { background: #e74c3c; color: #fff; }
 
-        /* UTILITÁRIOS DE COR TEXTO */
         .text-green { color: var(--success) !important; }
         .text-red { color: var(--danger) !important; }
 
@@ -232,7 +225,7 @@
             <div class="login-title">COMANDANTE</div>
             <input type="email" id="emailInput" class="form-control" placeholder="E-mail de Acesso">
             <input type="password" id="passInput" class="form-control" placeholder="Senha">
-            <button id="btnLogin" class="btn-primary">ENTRAR</button>
+            <button onclick="window.adminLogin()" class="btn-primary">ENTRAR</button>
             <p id="loginError" class="error-msg"></p>
         </div>
     </div>
@@ -519,6 +512,24 @@
 
         // --- GLOBAL WINDOW BINDING FOR HTML ACCESS ---
         
+        // LOGIN FUNCTION
+        window.adminLogin = () => {
+            const email = document.getElementById('emailInput').value;
+            const pass = document.getElementById('passInput').value;
+            signInWithEmailAndPassword(auth, email, pass).catch(err => {
+                const el = document.getElementById('loginError');
+                el.style.display = 'block';
+                el.innerText = "Erro: " + err.code;
+            });
+        };
+        
+        // Enter Key for Login
+        document.getElementById('passInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                window.adminLogin();
+            }
+        });
+
         window.maskPhone = (el) => {
             let v = el.value.replace(/\D/g, "");
             v = v.replace(/^(\d\d)(\d)/g, "($1) $2");
@@ -1002,6 +1013,9 @@
             document.getElementById('modalReminders').style.display = 'flex';
         };
 
+        document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
+        document.getElementById('btnLogoutMobile').addEventListener('click', () => signOut(auth));
+
         // --- STORY GENERATOR (HTML2CANVAS) ---
         window.generateStoryImage = () => {
             const dateStr = document.getElementById('dateFilter').value;
@@ -1011,7 +1025,7 @@
             const formattedDate = `${d}/${m}`;
             
             // Atualiza Texto
-            document.getElementById('story-date-text').innerText = `AGENDA ${formattedDate}`;
+            document.getElementById('story-date-text').innerText = `AGENDA ${formattedDate}`; // Idealmente pegar dia da semana real
 
             // Pega horários livres
             const container = document.getElementById('story-content');
