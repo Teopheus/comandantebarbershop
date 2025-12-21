@@ -325,9 +325,9 @@
                     <div class="info-row"><span>Segunda</span><span>Fechado</span></div>
                     <div class="info-row"><span>Terça a Sábado</span><span>09:00 — 20:00</span></div>
                     <div class="info-row"><span>Domingo</span><span>09:00 — 18:00</span></div>
-                    <div style="margin-top: 30px; font-size: 0.8rem; color: var(--success); display: flex; align-items: center; gap: 10px;">
-                        <span style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block;"></span>
-                        ABERTO AGORA
+                    <div id="shopStatus" style="margin-top: 30px; font-size: 0.8rem; color: var(--success); display: flex; align-items: center; gap: 10px;">
+                        <span id="statusDot" style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block;"></span>
+                        <span id="statusText">VERIFICANDO...</span>
                     </div>
                 </div>
 
@@ -727,5 +727,53 @@
             requestAnimationFrame(raf);
         }
     </script>
+
+    <script>
+        function checkBusinessHours() {
+            const now = new Date();
+            const day = now.getDay(); // 0 = Domingo, 1 = Segunda, ... 6 = Sábado
+            const hour = now.getHours(); // 0 a 23
+            
+            let isOpen = false;
+
+            // Lógica dos Horários
+            if (day === 1) { 
+                // Segunda: Fechado
+                isOpen = false;
+            } else if (day === 0) { 
+                // Domingo: 09:00 as 18:00
+                isOpen = (hour >= 9 && hour < 18);
+            } else { 
+                // Terça a Sábado: 09:00 as 20:00
+                isOpen = (hour >= 9 && hour < 20);
+            }
+
+            // Elementos da tela
+            const statusBox = document.getElementById('shopStatus');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            // Atualiza visual
+            if (isOpen) {
+                statusBox.style.color = 'var(--success)';
+                statusDot.style.background = 'var(--success)';
+                statusText.innerText = 'ABERTO AGORA';
+            } else {
+                // Usa a cor de erro (vermelho) definida no seu CSS ou um vermelho padrão
+                const colorClosed = getComputedStyle(document.documentElement).getPropertyValue('--error') || '#ff6b6b';
+                
+                statusBox.style.color = colorClosed;
+                statusDot.style.background = colorClosed;
+                statusText.innerText = 'FECHADO AGORA';
+            }
+        }
+
+        // Roda ao carregar a página
+        checkBusinessHours();
+        
+        // Verifica novamente a cada 1 minuto (caso o cliente deixe a aba aberta)
+        setInterval(checkBusinessHours, 60000);
+    </script>
+
 </body>
 </html>
