@@ -12,18 +12,24 @@
 
     <style>
         :root {
+            /* Paleta Premium */
             --bg-dark: #1a2b2c;
             --bg-sidebar: #132021;
             --bg-card: #243b3c;
+            
             --text-main: #e0e6e7;
             --text-muted: #89949c;
+            
             --highlight: #ffffff;
             --accent: #8c9ca4;
+            
+            /* Cores de Status */
             --success: #27ae60;
             --warning: #f39c12;
             --danger: #c0392b;
             --info: #2980b9;
             --whatsapp: #25D366;
+
             --font-display: 'Italiana', serif; 
             --font-body: 'Manrope', sans-serif;
         }
@@ -507,28 +513,28 @@
             }
         });
 
-        // HELPER FUNCTIONS (INTERNAL USE) - DEFINED AS FUNCTIONS FOR HOISTING
-        function generateId(d, t, p) {
+        // HELPER FUNCTIONS (INTERNAL USE)
+        const generateId = (d, t, p) => {
             return `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
-        }
+        };
 
-        function extractDistrictFromAddress(fullAddress) {
+        const extractDistrictFromAddress = (fullAddress) => {
             if (!fullAddress) return '-';
             if (fullAddress.includes('-')) {
                 const parts = fullAddress.split('-');
                 return parts[1].split(',')[0].trim();
             }
             return fullAddress.split(',')[0].substring(0, 20) + '...';
-        }
+        };
 
-        function updateCharts(bData, sData) {
+        const updateCharts = (bData, sData) => {
             const ctxBar = document.getElementById('barChart').getContext('2d');
             const ctxPie = document.getElementById('pieChart').getContext('2d');
             if(chartBar) chartBar.destroy();
             chartBar = new Chart(ctxBar, { type: 'bar', data: { labels: Object.keys(bData), datasets: [{ label: 'R$', data: Object.values(bData), backgroundColor: '#2ecc71', borderRadius: 6 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, grid:{color:'#333'}}, x:{grid:{display:false}}} } });
             if(chartPie) chartPie.destroy();
             chartPie = new Chart(ctxPie, { type: 'doughnut', data: { labels: Object.keys(sData), datasets: [{ data: Object.values(sData), backgroundColor: ['#c0392b','#e67e22','#f1c40f','#27ae60','#2980b9','#8e44ad'], borderWidth:0 }] }, options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:'#89949c'}}} } });
-        }
+        };
 
         // --- GLOBAL FUNCTIONS ---
 
@@ -1086,14 +1092,12 @@
                 window.renderAgenda();
                 window.updateFinance();
                 window.generateClientReport();
-            }, (error) => console.log("Erro Agendamentos: ", error)); // Added Error Catch
-
+            });
             onSnapshot(query(collection(db, "transacoes"), orderBy("timestamp", "desc")), (snap) => {
                 allTransactions = [];
                 snap.forEach(d => allTransactions.push({ id: d.id, ...d.data() }));
                 window.updateFinance();
-            }, (error) => console.log("Erro Transacoes (Verifique as Regras): ", error)); // Added Error Catch
-
+            });
             onSnapshot(collection(db, "barbers"), (snap) => {
                 allBarbers = [];
                 const sel = document.getElementById('filterPro');
@@ -1105,7 +1109,7 @@
                 });
                 window.renderTeam();
                 window.updateBarberSelect();
-            }, (error) => console.log("Erro Barbers: ", error)); // Added Error Catch
+            });
         }
     </script>
 </body>
