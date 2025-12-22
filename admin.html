@@ -224,6 +224,23 @@
             .crm-search { width: 100%; }
         }
     </style>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a2b2c">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('App pronto para instalar!', reg.scope))
+                    .catch(err => console.log('Falha ao registrar App:', err));
+            });
+        }
+    </script>
+
 </head>
 <body>
 
