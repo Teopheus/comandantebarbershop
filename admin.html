@@ -11,6 +11,22 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
 
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a2b2c">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('App pronto para instalar!', reg.scope))
+                    .catch(err => console.log('Falha ao registrar App:', err));
+            });
+        }
+    </script>
+
     <style>
         :root {
             /* Paleta Premium */
@@ -169,7 +185,7 @@
         .check-group { display: flex; align-items: center; gap: 10px; color: var(--text-main); font-size: 0.9rem; margin-top: 10px; cursor: pointer; }
         .check-group input { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
 
-        /* TEMPLATE STORY INSTAGRAM (ESCONDIDO) */
+        /* TEMPLATE STORY INSTAGRAM */
         #story-template { 
             position: absolute; top: -9999px; left: -9999px; 
             width: 1080px; height: 1920px; 
@@ -187,15 +203,7 @@
         .story-hour-tag { background: #e0e6e7; color: #132021; padding: 15px 30px; border-radius: 10px; font-size: 35px; font-weight: 700; font-family: 'Manrope', sans-serif; }
         .story-footer { margin-top: auto; font-size: 35px; color: #8c9ca4; font-family: 'Manrope', sans-serif; letter-spacing: 2px; }
 
-        /* LEMBRETES LISTA */
-        .reminder-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
-        .reminder-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
-        .reminder-info h4 { color: var(--highlight); font-size: 0.9rem; margin-bottom: 3px; }
-        .reminder-info p { color: var(--text-muted); font-size: 0.8rem; }
-        .btn-send-zap { background: var(--whatsapp); color: #fff; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.8rem; display: flex; align-items: center; gap: 5px; transition: 0.3s; border:none; cursor: pointer;}
-        .btn-send-zap:hover { opacity: 0.8; }
-
-        /* --- MOBILE NAV --- */
+        /* Mobile Nav */
         .mobile-nav {
             display: none; position: fixed; bottom: 0; left: 0; width: 100%; 
             background: var(--bg-card); border-top: 1px solid rgba(255,255,255,0.1); 
@@ -222,25 +230,12 @@
             .login-box { padding: 30px; margin: 15px; width: 90%; }
             .crm-controls { flex-direction: column; gap: 10px; }
             .crm-search { width: 100%; }
+            /* Ajuste de layout mobile para botões */
+            .controls { justify-content: flex-start; gap: 10px; margin-top: 15px; }
+            .page-header { display: block; }
+            .page-title { margin-bottom: 10px; }
         }
     </style>
-
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#1a2b2c">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js')
-                    .then(reg => console.log('App pronto para instalar!', reg.scope))
-                    .catch(err => console.log('Falha ao registrar App:', err));
-            });
-        }
-    </script>
-
 </head>
 <body>
 
@@ -251,7 +246,7 @@
             <div class="login-title">COMANDANTE</div>
             <input type="email" id="emailInput" class="form-control" placeholder="E-mail de Acesso">
             <input type="password" id="passInput" class="form-control" placeholder="Senha">
-            <button id="btnLogin" class="btn-primary">ENTRAR</button>
+            <button onclick="window.adminLogin()" id="btnLogin" class="btn-primary">ENTRAR</button>
             <p id="loginError" class="error-msg"></p>
         </div>
     </div>
@@ -518,7 +513,7 @@
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // CONFIG (INSIRA AQUI SUA API KEY)
+        // CONFIG (SUA API KEY)
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -539,9 +534,10 @@
         let chartBar = null;
         let chartPie = null;
 
-        // --- 1. LÓGICA DE LOGIN (CORRIGIDA - Event Listener) ---
+        // --- 1. LÓGICA DE LOGIN BLINDADA ---
         
-        function executeLogin() {
+        // Define a função de login diretamente na janela (window) para que o HTML "onclick" a encontre
+        window.adminLogin = function() {
             const email = document.getElementById('emailInput').value;
             const pass = document.getElementById('passInput').value;
             const btn = document.getElementById('btnLogin');
@@ -558,7 +554,7 @@
             signInWithEmailAndPassword(auth, email, pass)
                 .then(() => {
                     console.log("Login sucesso!");
-                    // onAuthStateChanged cuidará da transição
+                    // onAuthStateChanged cuidará da transição de tela
                 })
                 .catch(err => {
                     console.error(err);
@@ -566,19 +562,13 @@
                     errorMsg.style.display = 'block';
                     errorMsg.innerText = "Erro: Verifique e-mail e senha.";
                 });
-        }
+        };
 
-        // Atrela o evento de clique ASSIM QUE o script carrega
-        const btnLogin = document.getElementById('btnLogin');
-        if(btnLogin) {
-            btnLogin.addEventListener('click', executeLogin);
-        }
-        
-        // Atrela tecla Enter
+        // Permite login com Enter também
         const passInput = document.getElementById('passInput');
         if(passInput) {
             passInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') executeLogin();
+                if (e.key === 'Enter') window.adminLogin();
             });
         }
 
@@ -592,7 +582,8 @@
             } else {
                 document.getElementById('loginOverlay').style.display = 'flex';
                 document.getElementById('appContent').style.display = 'none';
-                if(btnLogin) btnLogin.innerText = "ENTRAR";
+                const btn = document.getElementById('btnLogin');
+                if(btn) btn.innerText = "ENTRAR";
             }
         });
 
@@ -1041,7 +1032,6 @@
             if(tab === 'financeiro') window.updateFinance();
             if(tab === 'clientes') window.generateClientReport();
         };
-
         window.updateBarberSelect = () => {
             const sel = document.getElementById('newPro');
             sel.innerHTML = '';
