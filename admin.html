@@ -230,28 +230,10 @@
             .login-box { padding: 30px; margin: 15px; width: 90%; }
             .crm-controls { flex-direction: column; gap: 10px; }
             .crm-search { width: 100%; }
-            
-            /* CORREÇÃO DE LAYOUT MOBILE */
-            .page-header { 
-                display: flex; 
-                flex-direction: column; 
-                align-items: flex-start; /* Alinha tudo à esquerda */
-                gap: 15px; /* Espaço entre o título e os botões */
-            }
-            .controls { 
-                width: 100%;
-                justify-content: flex-start; 
-                gap: 10px; 
-                margin-top: 0; 
-                flex-wrap: wrap; /* Permite que os botões caiam para a linha de baixo se faltar espaço */
-            }
-            .page-title h1 {
-                font-size: 2rem; /* Título um pouco menor no mobile */
-            }
-            #dateFilter {
-                width: 100% !important; /* Data ocupa largura total para facilitar o toque */
-                margin-bottom: 10px;
-            }
+            /* Ajuste de layout mobile para botões */
+            .controls { justify-content: flex-start; gap: 10px; margin-top: 15px; }
+            .page-header { display: block; }
+            .page-title { margin-bottom: 10px; }
         }
     </style>
 </head>
@@ -562,7 +544,6 @@
 
         // --- 1. LÓGICA DE LOGIN BLINDADA ---
         
-        // Define a função de login diretamente na janela (window) para que o HTML "onclick" a encontre
         window.adminLogin = function() {
             const email = document.getElementById('emailInput').value;
             const pass = document.getElementById('passInput').value;
@@ -580,7 +561,6 @@
             signInWithEmailAndPassword(auth, email, pass)
                 .then(() => {
                     console.log("Login sucesso!");
-                    // onAuthStateChanged cuidará da transição de tela
                 })
                 .catch(err => {
                     console.error(err);
@@ -613,8 +593,19 @@
             }
         });
 
-        // --- 3. FUNÇÕES GLOBAIS (PARA O HTML ENXERGAR) ---
+        // --- 3. FUNÇÕES GLOBAIS (SANITIZAÇÃO XSS) ---
         
+        // FUNÇÃO DE LIMPEZA DE HTML (CONTRA XSS)
+        window.escapeHTML = function(str) {
+            if (!str) return "";
+            return str.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
         window.maskPhone = (el) => {
             let v = el.value.replace(/\D/g, "");
             v = v.replace(/^(\d\d)(\d)/g, "($1) $2");
@@ -684,7 +675,7 @@
             const tbody = document.getElementById('tableAgenda');
             const dateInput = document.getElementById('dateFilter').value;
             const [y, m, d] = dateInput.split('-');
-            const dateFilter = `${d}/${m}/${y}`; // AGORA FILTRA POR DD/MM/AAAA
+            const dateFilter = `${d}/${m}/${y}`;
             tbody.innerHTML = '';
             
             const filtered = allAppointments.filter(app => app.date === dateFilter).sort((a,b) => a.time.localeCompare(b.time));
@@ -702,11 +693,11 @@
                 const rowStyle = isBlock ? 'opacity:0.6;' : '';
                 tbody.innerHTML += `
                     <tr style="${rowStyle}">
-                        <td style="font-weight:700; color:var(--highlight)">${app.time}</td>
-                        <td><div style="font-weight:600;">${isBlock ? 'Bloqueio' : (app.clientName||'Web')}</div><small style="color:var(--accent)">${app.clientPhone||''}</small></td>
-                        <td>${app.service}</td>
-                        <td>${app.pro}</td>
-                        <td><span class="badge ${stClass}">${isBlock?'BLOQ':app.status}</span></td>
+                        <td style="font-weight:700; color:var(--highlight)">${window.escapeHTML(app.time)}</td>
+                        <td><div style="font-weight:600;">${isBlock ? 'Bloqueio' : window.escapeHTML(app.clientName||'Web')}</div><small style="color:var(--accent)">${window.escapeHTML(app.clientPhone||'')}</small></td>
+                        <td>${window.escapeHTML(app.service)}</td>
+                        <td>${window.escapeHTML(app.pro)}</td>
+                        <td><span class="badge ${stClass}">${isBlock?'BLOQ':window.escapeHTML(app.status)}</span></td>
                         <td>
                             ${!isBlock && app.status !== 'confirmado' ? `<button class="icon-btn btn-check" onclick="window.setStatus('${app.id}','confirmado')"><i class="fas fa-check"></i></button>` : ''}
                             <button class="icon-btn btn-edit" onclick="window.editApp('${app.id}')"><i class="fas fa-pen"></i></button>
@@ -723,13 +714,10 @@
             const id = document.getElementById('appId').value;
             const type = document.getElementById('entryType').value;
             const pro = document.getElementById('newPro').value;
-            
-            // PEGA A DATA DO INPUT TYPE=DATE (YYYY-MM-DD)
             const rawDate = document.getElementById('newDate').value; 
             
             if(!rawDate) return window.showToast("Data obrigatória", "error");
 
-            // CONVERTE PARA DD/MM/AAAA
             const [y, m, d] = rawDate.split('-');
             const date = `${d}/${m}/${y}`;
 
@@ -764,10 +752,10 @@
                     const customId = generateId(date, time, pro);
                     
                     const payload = {
-                        clientName: document.getElementById('newClient').value,
-                        clientPhone: document.getElementById('newPhone').value,
-                        clientAddress: address,
-                        clientDistrict: district,
+                        clientName: window.escapeHTML(document.getElementById('newClient').value),
+                        clientPhone: window.escapeHTML(document.getElementById('newPhone').value),
+                        clientAddress: window.escapeHTML(address),
+                        clientDistrict: window.escapeHTML(district),
                         service: document.getElementById('newService').value,
                         price: "R$ " + document.getElementById('newPrice').value,
                         pro, date, time, status: 'confirmado', origin: 'manual', timestamp: new Date().toISOString()
@@ -794,10 +782,7 @@
             document.getElementById('entryType').value = type;
             document.getElementById('newAddress').value = '';
             window.updateBarberSelect();
-            
-            // Define o input date para hoje (YYYY-MM-DD)
             document.getElementById('newDate').valueAsDate = new Date();
-            
             window.toggleBlockMode();
         };
 
@@ -812,13 +797,10 @@
             window.toggleBlockMode();
             window.updateBarberSelect();
             document.getElementById('newPro').value = app.pro;
-            
-            // CONVERTE DD/MM/AAAA DE VOLTA PARA YYYY-MM-DD PARA O INPUT LER
-            const parts = app.date.split('/'); // [05, 01, 2026]
+            const parts = app.date.split('/'); 
             if(parts.length === 3) {
                 document.getElementById('newDate').value = `${parts[2]}-${parts[1]}-${parts[0]}`;
             }
-            
             document.getElementById('timeStart').value = app.time; 
             if(!isBlock) {
                 document.getElementById('newClient').value = app.clientName;
@@ -841,7 +823,7 @@
 
         window.saveTransaction = async () => {
             const type = document.getElementById('finType').value;
-            const desc = document.getElementById('finDesc').value;
+            const desc = window.escapeHTML(document.getElementById('finDesc').value);
             const valStr = document.getElementById('finValue').value;
             const dateIso = document.getElementById('finDate').value;
             const cat = document.getElementById('finCat').value;
@@ -932,7 +914,7 @@
                 unifiedList.push({
                     dateDisplay: app.date,
                     rawDate: new Date(app.timestamp),
-                    desc: `${app.service} - ${app.clientName}`,
+                    desc: `${app.service} - ${window.escapeHTML(app.clientName)}`,
                     cat: 'Serviço',
                     type: 'receita',
                     val: price,
@@ -960,7 +942,7 @@
                     unifiedList.push({
                         dateDisplay: `${d}/${m}`,
                         rawDate: new Date(tr.date),
-                        desc: tr.description,
+                        desc: window.escapeHTML(tr.description),
                         cat: tr.category,
                         type: tr.type,
                         val: val,
@@ -1055,8 +1037,8 @@
                 const isVip = c.total >= 300 || c.visits >= 5;
                 const zapLink = `https://wa.me/55${c.phone.replace(/\D/g,'')}`;
                 tbody.innerHTML += `<tr>
-                    <td><div class="client-row"><div class="client-avatar" style="background:${isVip?'linear-gradient(135deg,#f1c40f,#e67e22)':'rgba(255,255,255,0.1)'};color:${isVip?'#000':'#fff'}">${isVip?'<i class="fas fa-crown"></i>':initials}</div><div class="client-info"><h4>${c.name} ${isVip?'<span class="badge-vip">VIP</span>':''}</h4><small>${c.phone}</small></div></div></td>
-                    <td style="color:var(--text-muted)">${c.district}</td><td style="font-size:0.85rem">${c.lastVisitDisplay}</td>
+                    <td><div class="client-row"><div class="client-avatar" style="background:${isVip?'linear-gradient(135deg,#f1c40f,#e67e22)':'rgba(255,255,255,0.1)'};color:${isVip?'#000':'#fff'}">${isVip?'<i class="fas fa-crown"></i>':initials}</div><div class="client-info"><h4>${window.escapeHTML(c.name)} ${isVip?'<span class="badge-vip">VIP</span>':''}</h4><small>${window.escapeHTML(c.phone)}</small></div></div></td>
+                    <td style="color:var(--text-muted)">${window.escapeHTML(c.district)}</td><td style="font-size:0.85rem">${c.lastVisitDisplay}</td>
                     <td><span class="badge badge-conf" style="color:white; border-color:rgba(255,255,255,0.2);">${c.visits} visitas</span></td>
                     <td class="col-money">R$ ${c.total.toFixed(2)}</td>
                     <td>${c.phone ? `<a href="${zapLink}" target="_blank" class="btn-zap-mini"><i class="fab fa-whatsapp"></i></a>` : '-'}</td>
@@ -1132,7 +1114,7 @@
                     let phoneRaw = app.clientPhone || ""; let phoneClean = phoneRaw.replace(/\D/g, "");
                     const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}*. Tudo certo? 👊`;
                     const link = `https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`;
-                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${app.time} - ${app.clientName}</h4><p>${app.service} com ${app.pro}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
+                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${window.escapeHTML(app.time)} - ${window.escapeHTML(app.clientName)}</h4><p>${window.escapeHTML(app.service)} com ${window.escapeHTML(app.pro)}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
                 });
             }
             document.getElementById('modalReminders').style.display = 'flex';
