@@ -487,8 +487,10 @@
                 d.setDate(d.getDate() + i);
                 const day = d.getDate().toString().padStart(2, '0');
                 const month = (d.getMonth() + 1).toString().padStart(2, '0');
+                const year = d.getFullYear(); // ADICIONADO ANO
                 const weekDay = days[d.getDay()];
-                const fullDate = `${day}/${month}`;
+                // DATA AGORA É DD/MM/AAAA PARA COMBINAR COM O ADMIN
+                const fullDate = `${day}/${month}/${year}`;
                 let label = weekDay;
                 if(i === 0) label = "HOJE";
                 if(i === 1) label = "AMANHÃ";
@@ -641,7 +643,7 @@
             const btn = this;
             const serviceEl = document.querySelector('.service-chip.selected');
             const pro = document.querySelector('.pro-card.selected')?.dataset.pro;
-            const date = document.querySelector('.date-chip.selected')?.dataset.value;
+            const date = document.querySelector('.date-chip.selected')?.dataset.value; // AGORA É DD/MM/AAAA
             const time = document.querySelector('.time-slot.selected')?.dataset.time;
             
             // Dados cliente atualizados
@@ -656,14 +658,14 @@
             // Validação simples
             if (!serviceEl || !pro || !date || !time || !clientName || !clientPhone || !clientAddress) {
                 btn.innerText = "PREENCHA TUDO";
-                setTimeout(() => btn.innerText = "CONFIRMAR", 1000);
+                setTimeout(() => btn.innerText = "CONFIRMAR AGENDAMENTO", 1000);
                 return;
             }
 
             btn.innerText = "PROCESSANDO...";
             
             // --- CRIAÇÃO DO ID ÚNICO (O SEGREDO ANTI-DUPLICIDADE) ---
-            // Remove barras e espaços para criar um ID seguro: ex: 1612_1100_Roosevelt
+            // Remove barras e espaços para criar um ID seguro: ex: 16122026_1100_Roosevelt
             const safeDate = date.replace(/\//g, ''); 
             const safeTime = time.replace(':', '');
             const safePro = pro.replace(/\s+/g, '_');
@@ -699,7 +701,7 @@
                         service: serviceName, 
                         price: servicePrice, 
                         pro: pro, 
-                        date: date, 
+                        date: date, // SALVA COMO DD/MM/AAAA AGORA
                         time: time,
                         clientName: clientName, 
                         clientPhone: clientPhone, 
