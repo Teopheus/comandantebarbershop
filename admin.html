@@ -230,10 +230,28 @@
             .login-box { padding: 30px; margin: 15px; width: 90%; }
             .crm-controls { flex-direction: column; gap: 10px; }
             .crm-search { width: 100%; }
-            /* Ajuste de layout mobile para botões */
-            .controls { justify-content: flex-start; gap: 10px; margin-top: 15px; }
-            .page-header { display: block; }
-            .page-title { margin-bottom: 10px; }
+            
+            /* CORREÇÃO DE LAYOUT MOBILE */
+            .page-header { 
+                display: flex; 
+                flex-direction: column; 
+                align-items: flex-start; /* Alinha tudo à esquerda */
+                gap: 15px; /* Espaço entre o título e os botões */
+            }
+            .controls { 
+                width: 100%;
+                justify-content: flex-start; 
+                gap: 10px; 
+                margin-top: 0; 
+                flex-wrap: wrap; /* Permite que os botões caiam para a linha de baixo se faltar espaço */
+            }
+            .page-title h1 {
+                font-size: 2rem; /* Título um pouco menor no mobile */
+            }
+            #dateFilter {
+                width: 100% !important; /* Data ocupa largura total para facilitar o toque */
+                margin-bottom: 10px;
+            }
         }
     </style>
 </head>
@@ -285,7 +303,7 @@
                 </div>
 
                 <div class="span-2"><label class="f-label">Profissional</label><select id="newPro" class="form-control"></select></div>
-                <div><input type="text" id="newDate" class="form-control" placeholder="Data (DD/MM)"></div>
+                <div><input type="date" id="newDate" class="form-control"></div>
                 
                 <div id="timeInputsGroup"><input type="text" id="timeStart" class="form-control" placeholder="Hora Início (Ex: 13:00)"></div>
                 <div id="timeInputsGroupEnd" style="display:none;"><input type="text" id="timeEnd" class="form-control" placeholder="Hora Fim (Ex: 16:00)"></div>
@@ -510,10 +528,11 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // CONFIG (SUA API KEY)
+        // CONFIG (INSIRA AQUI SUA API KEY)
         const firebaseConfig = {
             apiKey: "AIzaSyDjEV50yTNhzsNwSIDuT-Urd_cEIjR4T9A",
             authDomain: "barb-premiumcoma.firebaseapp.com",
@@ -525,6 +544,13 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        
+        // Ativando App Check com a chave que você me mostrou no print
+        const appCheck = getAppCheck(app, {
+            provider: new ReCaptchaV3Provider('6LdKJTQsAAAAABw6dQ8ydvTmBZWt6EswmbwQRgcA'),
+            isTokenAutoRefreshEnabled: true
+        });
+
         const auth = getAuth(app);
         const db = getFirestore(app);
 
@@ -658,7 +684,7 @@
             const tbody = document.getElementById('tableAgenda');
             const dateInput = document.getElementById('dateFilter').value;
             const [y, m, d] = dateInput.split('-');
-            const dateFilter = `${d}/${m}`; 
+            const dateFilter = `${d}/${m}/${y}`; // AGORA FILTRA POR DD/MM/AAAA
             tbody.innerHTML = '';
             
             const filtered = allAppointments.filter(app => app.date === dateFilter).sort((a,b) => a.time.localeCompare(b.time));
@@ -697,9 +723,15 @@
             const id = document.getElementById('appId').value;
             const type = document.getElementById('entryType').value;
             const pro = document.getElementById('newPro').value;
-            const date = document.getElementById('newDate').value;
             
-            if(!date) return window.showToast("Data obrigatória", "error");
+            // PEGA A DATA DO INPUT TYPE=DATE (YYYY-MM-DD)
+            const rawDate = document.getElementById('newDate').value; 
+            
+            if(!rawDate) return window.showToast("Data obrigatória", "error");
+
+            // CONVERTE PARA DD/MM/AAAA
+            const [y, m, d] = rawDate.split('-');
+            const date = `${d}/${m}/${y}`;
 
             try {
                 if (type === 'bloqueio') {
@@ -752,6 +784,48 @@
             } catch (e) {
                 console.error(e);
                 window.showToast("Erro ao salvar: " + e.message, "error");
+            }
+        };
+
+        window.openAppModal = (type) => {
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = '';
+            document.getElementById('modalAppTitle').innerText = type === 'bloqueio' ? 'Bloquear Horário' : 'Novo Agendamento';
+            document.getElementById('entryType').value = type;
+            document.getElementById('newAddress').value = '';
+            window.updateBarberSelect();
+            
+            // Define o input date para hoje (YYYY-MM-DD)
+            document.getElementById('newDate').valueAsDate = new Date();
+            
+            window.toggleBlockMode();
+        };
+
+        window.editApp = (id) => {
+            const app = allAppointments.find(a => a.id === id);
+            if(!app) return;
+            document.getElementById('modalApp').style.display = 'flex';
+            document.getElementById('appId').value = id;
+            document.getElementById('modalAppTitle').innerText = 'Editar';
+            const isBlock = app.service === 'BLOQUEIO';
+            document.getElementById('entryType').value = isBlock ? 'bloqueio' : 'agendamento';
+            window.toggleBlockMode();
+            window.updateBarberSelect();
+            document.getElementById('newPro').value = app.pro;
+            
+            // CONVERTE DD/MM/AAAA DE VOLTA PARA YYYY-MM-DD PARA O INPUT LER
+            const parts = app.date.split('/'); // [05, 01, 2026]
+            if(parts.length === 3) {
+                document.getElementById('newDate').value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            
+            document.getElementById('timeStart').value = app.time; 
+            if(!isBlock) {
+                document.getElementById('newClient').value = app.clientName;
+                document.getElementById('newPhone').value = app.clientPhone;
+                document.getElementById('newAddress').value = app.clientAddress || '';
+                document.getElementById('newService').value = app.service;
+                document.getElementById('newPrice').value = app.price.replace('R$ ','');
             }
         };
 
