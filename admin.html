@@ -21,33 +21,27 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./service-worker.js')
-                    .then(reg => console.log('App pronto para instalar!', reg.scope))
-                    .catch(err => console.log('Falha ao registrar App:', err));
+                    .then(reg => console.log('PWA: Service Worker registrado.'))
+                    .catch(err => console.log('PWA: Falha ao registrar:', err));
             });
         }
     </script>
 
     <style>
         :root {
-            /* Paleta Premium */
             --bg-dark: #1a2b2c;
             --bg-sidebar: #132021;
             --bg-card: #243b3c;
-            
             --text-main: #e0e6e7;
             --text-muted: #89949c;
-            
             --highlight: #ffffff;
             --accent: #8c9ca4;
-            
-            /* Cores de Status */
             --success: #27ae60;
             --warning: #f39c12;
             --danger: #c0392b;
             --info: #2980b9;
             --purple: #9b59b6;
             --whatsapp: #25D366;
-
             --font-display: 'Italiana', serif; 
             --font-body: 'Manrope', sans-serif;
         }
@@ -511,7 +505,6 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAppCheck, ReCaptchaV3Provider, initializeAppCheck } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -528,11 +521,8 @@
 
         const app = initializeApp(firebaseConfig);
         
-        // Ativando App Check com a chave (CORRIGIDO PARA initializeAppCheck)
-        initializeAppCheck(app, {
-            provider: new ReCaptchaV3Provider('6LdKJTQsAAAAABw6dQ8ydvTmBZWt6EswmbwQRgcA'),
-            isTokenAutoRefreshEnabled: true
-        });
+        // --- 🚨 REMOVIDO APP CHECK TEMPORARIAMENTE PARA LIBERAR ACESSO ---
+        // const appCheck = getAppCheck(app, { ... });
 
         const auth = getAuth(app);
         const db = getFirestore(app);
@@ -543,9 +533,8 @@
         let chartBar = null;
         let chartPie = null;
 
-        // --- 1. LÓGICA DE LOGIN (CORRIGIDA) ---
+        // --- 1. LÓGICA DE LOGIN BLINDADA ---
         
-        // Define a função de login diretamente na janela (window) para que o HTML "onclick" a encontre
         window.adminLogin = function() {
             const email = document.getElementById('emailInput').value;
             const pass = document.getElementById('passInput').value;
@@ -563,7 +552,6 @@
             signInWithEmailAndPassword(auth, email, pass)
                 .then(() => {
                     console.log("Login sucesso!");
-                    // onAuthStateChanged cuidará da transição de tela
                 })
                 .catch(err => {
                     console.error(err);
@@ -573,7 +561,7 @@
                 });
         };
 
-        // Permite login com Enter também
+        // Permite login com Enter
         const passInput = document.getElementById('passInput');
         if(passInput) {
             passInput.addEventListener('keypress', (e) => {
@@ -598,7 +586,6 @@
 
         // --- 3. FUNÇÕES GLOBAIS (SANITIZAÇÃO XSS) ---
         
-        // FUNÇÃO DE LIMPEZA DE HTML (CONTRA XSS)
         window.escapeHTML = function(str) {
             if (!str) return "";
             return str.toString()
@@ -655,9 +642,8 @@
             window.toggleTimeInputs();
         };
 
-        // --- 4. FUNÇÕES DE DADOS (FINANCEIRO, AGENDA, ETC) ---
+        // --- 4. FUNÇÕES DE DADOS ---
 
-        // Helpers
         const generateId = (d, t, p) => `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
         const extractDistrictFromAddress = (addr) => {
             if (!addr) return '-';
@@ -1212,66 +1198,6 @@
             });
 
             if(tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted)">Nenhum corte no período selecionado.</td></tr>';
-        };
-
-        // --- STORY GENERATOR (HTML2CANVAS) ---
-        window.generateStoryImage = () => {
-            const dateStr = document.getElementById('dateFilter').value;
-            if(!dateStr) return window.showToast("Selecione uma data na agenda", "error");
-            
-            const [y, m, d] = dateStr.split('-');
-            const formattedDate = `${d}/${m}`;
-            
-            // Atualiza Texto
-            document.getElementById('story-date-text').innerText = `AGENDA ${formattedDate}`;
-
-            // Pega horários livres
-            const container = document.getElementById('story-content');
-            container.innerHTML = '';
-            
-            allBarbers.forEach(b => {
-                // Filtra ocupados
-                const busyTimes = allAppointments
-                    .filter(a => a.date === formattedDate && a.pro === b.name && a.status !== 'cancelado')
-                    .map(a => a.time);
-
-                // Gera HTML
-                let hoursHtml = '';
-                for(let i=9; i<=19; i++) {
-                    const t = (i<10?'0'+i:i) + ':00';
-                    if(!busyTimes.includes(t)) {
-                        hoursHtml += `<div class="story-hour-tag">${t}</div>`;
-                    }
-                }
-
-                if(hoursHtml) {
-                    container.innerHTML += `
-                        <div class="story-barber-col">
-                            <div class="story-barber-name">${b.name}</div>
-                            <div class="story-hours-list">${hoursHtml}</div>
-                        </div>
-                    `;
-                }
-            });
-
-            // Gera Imagem
-            const element = document.getElementById("story-template");
-            // Traz para a tela temporariamente para renderizar
-            element.style.top = "0"; 
-            element.style.left = "0";
-            element.style.zIndex = "99999";
-
-            html2canvas(element).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `agenda-${formattedDate}.png`;
-                link.href = canvas.toDataURL();
-                link.click();
-                
-                // Esconde de volta
-                element.style.top = "-9999px";
-                element.style.left = "-9999px";
-                window.showToast("Story gerado com sucesso!");
-            });
         };
 
         document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
