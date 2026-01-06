@@ -17,16 +17,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js')
-                    .then(reg => console.log('PWA: Service Worker registrado.'))
-                    .catch(err => console.log('PWA: Falha ao registrar:', err));
-            });
-        }
-    </script>
-
     <style>
         :root {
             --bg-dark: #1a2b2c;
@@ -181,7 +171,7 @@
 
         /* TEMPLATE STORY INSTAGRAM */
         #story-template { 
-            position: absolute; top: -9999px; left: -9999px; 
+            position: fixed; top: -9999px; left: -9999px; 
             width: 1080px; height: 1920px; 
             background: linear-gradient(180deg, #132021 0%, #1a2b2c 100%);
             display: flex; flex-direction: column; align-items: center; padding: 100px;
@@ -520,10 +510,6 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        
-        // --- 🚨 REMOVIDO APP CHECK TEMPORARIAMENTE PARA LIBERAR ACESSO ---
-        // const appCheck = getAppCheck(app, { ... });
-
         const auth = getAuth(app);
         const db = getFirestore(app);
 
@@ -561,7 +547,6 @@
                 });
         };
 
-        // Permite login com Enter
         const passInput = document.getElementById('passInput');
         if(passInput) {
             passInput.addEventListener('keypress', (e) => {
@@ -584,7 +569,7 @@
             }
         });
 
-        // --- 3. FUNÇÕES GLOBAIS (SANITIZAÇÃO XSS) ---
+        // --- 3. FUNÇÕES GLOBAIS ---
         
         window.escapeHTML = function(str) {
             if (!str) return "";
@@ -642,7 +627,56 @@
             window.toggleTimeInputs();
         };
 
-        // --- 4. FUNÇÕES DE DADOS ---
+        // --- 4. GERAÇÃO DE STORY (NOVA FUNÇÃO ADICIONADA) ---
+        window.generateStoryImage = () => {
+            const template = document.getElementById('story-template');
+            const content = document.getElementById('story-content');
+            const dateText = document.getElementById('story-date-text');
+            const selectedDateInput = document.getElementById('dateFilter').value;
+            
+            // Data Formatada
+            const parts = selectedDateInput.split('-');
+            const dateObj = new Date(parts[0], parts[1]-1, parts[2]);
+            const options = { weekday: 'long', day: 'numeric', month: 'numeric' };
+            dateText.innerText = dateObj.toLocaleDateString('pt-BR', options).toUpperCase();
+
+            // Filtrar agendamentos do dia selecionado
+            const dayKey = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            const appsOfDay = allAppointments.filter(a => a.date === dayKey && a.status !== 'cancelado');
+            const busyTimes = appsOfDay.map(a => parseInt(a.time.split(':')[0]));
+
+            // Lógica simples de Horários Livres (09h as 19h)
+            const allHours = [9, 10, 11, 13, 14, 15, 16, 17, 18, 19];
+            const freeHours = allHours.filter(h => !busyTimes.includes(h));
+
+            let slotsHTML = '';
+            if(freeHours.length > 0) {
+                freeHours.slice(0, 6).forEach(h => { // Mostra apenas 6 para caber no layout
+                    slotsHTML += `<div class="story-hour-tag">${h}:00</div>`;
+                });
+            } else {
+                slotsHTML = '<div class="story-hour-tag" style="background:var(--danger); color:white">LOTADO</div>';
+            }
+
+            content.innerHTML = `
+                <div class="story-barber-col">
+                    <div class="story-barber-name">HORÁRIOS LIVRES</div>
+                    <div class="story-hours-list">
+                        ${slotsHTML}
+                    </div>
+                </div>
+            `;
+
+            // Gerar Imagem
+            html2canvas(template, {scale: 1}).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `agenda-story-${parts[2]}-${parts[1]}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        };
+
+        // --- 5. FUNÇÕES DE DADOS ---
 
         const generateId = (d, t, p) => `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
         const extractDistrictFromAddress = (addr) => {
@@ -854,7 +888,6 @@
             const proFilter = document.getElementById('filterPro').value;
             const now = new Date();
             
-            // Helper date check functions
             const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
             const isSameMonth = (d1, d2) => d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
             const isSameYear = (d1, d2) => d1.getFullYear() === d2.getFullYear();
@@ -1103,13 +1136,12 @@
                     let phoneRaw = app.clientPhone || ""; let phoneClean = phoneRaw.replace(/\D/g, "");
                     const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}*. Tudo certo? 👊`;
                     const link = `https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`;
-                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${window.escapeHTML(app.time)} - ${window.escapeHTML(app.clientName)}</h4><p>${window.escapeHTML(app.service)} com ${window.escapeHTML(app.pro)}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
+                    container.innerHTML += `<div class="reminder-item" style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:10px;"><div class="reminder-info"><h4 style="color:white; margin:0;">${window.escapeHTML(app.time)} - ${window.escapeHTML(app.clientName)}</h4><p style="margin:0; color:var(--text-muted); font-size:0.8rem;">${window.escapeHTML(app.service)} com ${window.escapeHTML(app.pro)}</p></div><a href="${link}" target="_blank" class="btn-zap-mini" style="width:auto; padding:0 15px; text-decoration:none;"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
                 });
             }
             document.getElementById('modalReminders').style.display = 'flex';
         };
 
-        // --- NEW COMMISSION REPORT LOGIC ---
         window.openCommissionModal = () => {
             document.getElementById('modalCommissions').style.display = 'flex';
             window.generateCommissionReport();
@@ -1121,7 +1153,6 @@
             const period = document.getElementById('filterPeriod').value;
             const now = new Date();
             
-            // Reusing filter logic (simplified)
             const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
             const isSameMonth = (d1, d2) => d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
             const isSameYear = (d1, d2) => d1.getFullYear() === d2.getFullYear();
@@ -1132,7 +1163,6 @@
                 return d >= start && d <= end;
             };
 
-            // Filter appointments by selected period
             const filteredApps = allAppointments.filter(app => {
                 if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
                 const d = new Date(app.timestamp);
@@ -1143,10 +1173,8 @@
                 return true;
             });
 
-            // Group by Barber
             const report = {};
             
-            // Initialize report with all barbers (even with 0 sales)
             allBarbers.forEach(b => {
                 report[b.name] = { count: 0, total: 0, commission: 0, baseRate: b.baseRate || 40, target: b.target || 0, targetRate: b.targetRate || 50 };
             });
@@ -1155,9 +1183,7 @@
                 let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
                 if(isNaN(price)) price = 0;
 
-                // Ensure barber exists in report (if name matches)
                 if(!report[app.pro]) {
-                     // Try to find rate from allBarbers
                      const barb = allBarbers.find(b => b.name === app.pro);
                      report[app.pro] = { 
                         count: 0, total: 0, commission: 0, 
@@ -1173,8 +1199,7 @@
 
             Object.keys(report).forEach(barberName => {
                 const data = report[barberName];
-                if(data.count > 0) { // Only show active
-                    // THE NEW LOGIC: Check if Target Met
+                if(data.count > 0) {
                     let appliedRate = data.baseRate;
                     let isBonus = false;
                     
@@ -1200,10 +1225,15 @@
             if(tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted)">Nenhum corte no período selecionado.</td></tr>';
         };
 
-        document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
-        document.getElementById('btnLogoutMobile').addEventListener('click', () => signOut(auth));
+        const confirmLogout = () => {
+            if(confirm("Deseja realmente sair do sistema?")) {
+                signOut(auth);
+            }
+        };
 
-        // --- INIT DATA ---
+        document.getElementById('btnLogout').addEventListener('click', confirmLogout);
+        document.getElementById('btnLogoutMobile').addEventListener('click', confirmLogout);
+
         function initData() {
             onSnapshot(query(collection(db, "agendamentos"), orderBy("timestamp", "desc")), (snap) => {
                 allAppointments = [];
