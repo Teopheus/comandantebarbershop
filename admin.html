@@ -230,10 +230,11 @@
             .login-box { padding: 30px; margin: 15px; width: 90%; }
             .crm-controls { flex-direction: column; gap: 10px; }
             .crm-search { width: 100%; }
-            /* Ajuste de layout mobile para botões */
-            .controls { justify-content: flex-start; gap: 10px; margin-top: 15px; }
-            .page-header { display: block; }
-            .page-title { margin-bottom: 10px; }
+            /* CORREÇÃO DE LAYOUT MOBILE */
+            .page-header { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
+            .controls { width: 100%; justify-content: flex-start; gap: 10px; margin-top: 0; flex-wrap: wrap; }
+            .page-title h1 { font-size: 2rem; }
+            #dateFilter { width: 100% !important; margin-bottom: 10px; }
         }
     </style>
 </head>
@@ -510,7 +511,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
+        import { getAppCheck, ReCaptchaV3Provider, initializeAppCheck } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, onSnapshot, query, orderBy, addDoc, updateDoc, deleteDoc, doc, setDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -527,8 +528,8 @@
 
         const app = initializeApp(firebaseConfig);
         
-        // Ativando App Check com a chave que você me mostrou no print
-        const appCheck = getAppCheck(app, {
+        // Ativando App Check com a chave (CORRIGIDO PARA initializeAppCheck)
+        initializeAppCheck(app, {
             provider: new ReCaptchaV3Provider('6LdKJTQsAAAAABw6dQ8ydvTmBZWt6EswmbwQRgcA'),
             isTokenAutoRefreshEnabled: true
         });
@@ -542,8 +543,9 @@
         let chartBar = null;
         let chartPie = null;
 
-        // --- 1. LÓGICA DE LOGIN BLINDADA ---
+        // --- 1. LÓGICA DE LOGIN (CORRIGIDA) ---
         
+        // Define a função de login diretamente na janela (window) para que o HTML "onclick" a encontre
         window.adminLogin = function() {
             const email = document.getElementById('emailInput').value;
             const pass = document.getElementById('passInput').value;
@@ -561,6 +563,7 @@
             signInWithEmailAndPassword(auth, email, pass)
                 .then(() => {
                     console.log("Login sucesso!");
+                    // onAuthStateChanged cuidará da transição de tela
                 })
                 .catch(err => {
                     console.error(err);
