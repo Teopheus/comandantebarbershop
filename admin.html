@@ -169,7 +169,7 @@
         .check-group { display: flex; align-items: center; gap: 10px; color: var(--text-main); font-size: 0.9rem; margin-top: 10px; cursor: pointer; }
         .check-group input { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
 
-        /* TEMPLATE STORY INSTAGRAM */
+        /* TEMPLATE STORY INSTAGRAM - APRIMORADO */
         #story-template { 
             position: fixed; top: -9999px; left: -9999px; 
             width: 1080px; height: 1920px; 
@@ -177,15 +177,17 @@
             display: flex; flex-direction: column; align-items: center; padding: 100px;
             color: #ffffff; font-family: 'Italiana', serif; text-align: center;
         }
-        .story-header { margin-bottom: 80px; }
-        .story-logo { font-size: 60px; letter-spacing: 10px; font-weight: 700; margin-bottom: 20px; border-bottom: 2px solid #8c9ca4; padding-bottom: 20px; display: inline-block;}
-        .story-date { font-family: 'Manrope', sans-serif; font-size: 40px; color: #8c9ca4; text-transform: uppercase; letter-spacing: 5px; }
-        .story-grid { display: grid; grid-template-columns: 1fr; gap: 60px; width: 100%; }
-        .story-barber-col { background: rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; border: 2px solid rgba(255,255,255,0.1); }
-        .story-barber-name { font-size: 50px; margin-bottom: 30px; color: #ffffff; }
-        .story-hours-list { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
-        .story-hour-tag { background: #e0e6e7; color: #132021; padding: 15px 30px; border-radius: 10px; font-size: 35px; font-weight: 700; font-family: 'Manrope', sans-serif; }
-        .story-footer { margin-top: auto; font-size: 35px; color: #8c9ca4; font-family: 'Manrope', sans-serif; letter-spacing: 2px; }
+        .story-header-text { margin-bottom: 60px; width: 100%; border-bottom: 2px solid #8c9ca4; padding-bottom: 30px; }
+        .story-logo-text { font-size: 70px; letter-spacing: 10px; font-weight: 700; margin-bottom: 10px; display: inline-block;}
+        .story-date { font-family: 'Manrope', sans-serif; font-size: 45px; color: #8c9ca4; text-transform: uppercase; letter-spacing: 5px; }
+        
+        .story-content-grid { width: 100%; display: grid; gap: 50px; }
+        .story-barber-card { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 40px; }
+        .story-barber-name { font-size: 50px; margin-bottom: 30px; color: #ffffff; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 15px; display: inline-block;}
+        .story-slots-flex { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .story-hour-tag { background: #e0e6e7; color: #132021; padding: 15px 35px; border-radius: 12px; font-size: 35px; font-weight: 800; font-family: 'Manrope', sans-serif; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        .story-footer-text { margin-top: auto; font-size: 35px; color: #8c9ca4; font-family: 'Manrope', sans-serif; letter-spacing: 2px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px; width: 100%; }
 
         /* Mobile Nav */
         .mobile-nav {
@@ -372,12 +374,12 @@
     </div>
 
     <div id="story-template">
-        <div class="story-header">
-            <div class="story-logo">COMANDANTE</div>
-            <div class="story-date" id="story-date-text">SEXTA, 20/12</div>
+        <div class="story-header-text">
+            <div class="story-logo-text">COMANDANTE</div>
+            <div id="story-date-text" class="story-date">AGENDA</div>
         </div>
-        <div class="story-grid" id="story-content"></div>
-        <div class="story-footer">AGENDE AGORA: (81) 97329-5124</div>
+        <div id="story-content" class="story-content-grid"></div>
+        <div class="story-footer-text">AGENDE AGORA: (81) 97329-5124</div>
     </div>
 
     <div class="mobile-nav">
@@ -519,8 +521,6 @@
         let chartBar = null;
         let chartPie = null;
 
-        // --- 1. LÓGICA DE LOGIN BLINDADA ---
-        
         window.adminLogin = function() {
             const email = document.getElementById('emailInput').value;
             const pass = document.getElementById('passInput').value;
@@ -554,7 +554,6 @@
             });
         }
 
-        // --- 2. MONITORAMENTO DE AUTENTICAÇÃO ---
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 document.getElementById('loginOverlay').style.display = 'none';
@@ -569,8 +568,6 @@
             }
         });
 
-        // --- 3. FUNÇÕES GLOBAIS ---
-        
         window.escapeHTML = function(str) {
             if (!str) return "";
             return str.toString()
@@ -627,56 +624,69 @@
             window.toggleTimeInputs();
         };
 
-        // --- 4. GERAÇÃO DE STORY (NOVA FUNÇÃO ADICIONADA) ---
         window.generateStoryImage = () => {
             const template = document.getElementById('story-template');
             const content = document.getElementById('story-content');
             const dateText = document.getElementById('story-date-text');
             const selectedDateInput = document.getElementById('dateFilter').value;
             
-            // Data Formatada
+            if(!selectedDateInput) return window.showToast("Selecione uma data!", "error");
+
             const parts = selectedDateInput.split('-');
             const dateObj = new Date(parts[0], parts[1]-1, parts[2]);
             const options = { weekday: 'long', day: 'numeric', month: 'numeric' };
             dateText.innerText = dateObj.toLocaleDateString('pt-BR', options).toUpperCase();
 
-            // Filtrar agendamentos do dia selecionado
             const dayKey = `${parts[2]}/${parts[1]}/${parts[0]}`;
-            const appsOfDay = allAppointments.filter(a => a.date === dayKey && a.status !== 'cancelado');
-            const busyTimes = appsOfDay.map(a => parseInt(a.time.split(':')[0]));
-
-            // Lógica simples de Horários Livres (09h as 19h)
-            const allHours = [9, 10, 11, 13, 14, 15, 16, 17, 18, 19];
-            const freeHours = allHours.filter(h => !busyTimes.includes(h));
-
-            let slotsHTML = '';
-            if(freeHours.length > 0) {
-                freeHours.slice(0, 6).forEach(h => { // Mostra apenas 6 para caber no layout
-                    slotsHTML += `<div class="story-hour-tag">${h}:00</div>`;
-                });
-            } else {
-                slotsHTML = '<div class="story-hour-tag" style="background:var(--danger); color:white">LOTADO</div>';
+            
+            content.innerHTML = '';
+            
+            const allHours = [];
+            for(let h=9; h<=19; h++) {
+                allHours.push((h<10?'0':'') + h + ':00');
             }
 
-            content.innerHTML = `
-                <div class="story-barber-col">
-                    <div class="story-barber-name">HORÁRIOS LIVRES</div>
-                    <div class="story-hours-list">
-                        ${slotsHTML}
-                    </div>
-                </div>
-            `;
+            allBarbers.forEach(barber => {
+                const appsOfDay = allAppointments.filter(a => 
+                    a.date === dayKey && 
+                    a.pro === barber.name && 
+                    a.status !== 'cancelado'
+                );
+                
+                const busyTimes = appsOfDay.map(a => a.time);
+                const freeHours = allHours.filter(h => !busyTimes.includes(h));
 
-            // Gerar Imagem
+                let slotsHTML = '';
+                if(freeHours.length > 0) {
+                    freeHours.slice(0, 8).forEach(h => {
+                        slotsHTML += `<div class="story-hour-tag">${h}</div>`;
+                    });
+                } else {
+                    slotsHTML = '<div class="story-hour-tag" style="background:#c0392b; color:white; width:100%;">LOTADO</div>';
+                }
+
+                content.innerHTML += `
+                    <div class="story-barber-col">
+                        <div class="story-barber-name">${barber.name}</div>
+                        <div class="story-hours-list">
+                            ${slotsHTML}
+                        </div>
+                    </div>
+                `;
+            });
+
+            template.style.top = "0"; 
+            template.style.left = "0";
+            template.style.zIndex = "99999";
+
             html2canvas(template, {scale: 1}).then(canvas => {
                 const link = document.createElement('a');
-                link.download = `agenda-story-${parts[2]}-${parts[1]}.png`;
+                link.download = `agenda-${parts[2]}-${parts[1]}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
+                template.style.top = "-9999px";
             });
         };
-
-        // --- 5. FUNÇÕES DE DADOS ---
 
         const generateId = (d, t, p) => `${d.replace(/\//g, '')}_${t.replace(':', '')}_${p.replace(/\s+/g, '_')}`;
         const extractDistrictFromAddress = (addr) => {
@@ -888,6 +898,7 @@
             const proFilter = document.getElementById('filterPro').value;
             const now = new Date();
             
+            // Helper date check functions
             const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
             const isSameMonth = (d1, d2) => d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
             const isSameYear = (d1, d2) => d1.getFullYear() === d2.getFullYear();
@@ -1136,12 +1147,13 @@
                     let phoneRaw = app.clientPhone || ""; let phoneClean = phoneRaw.replace(/\D/g, "");
                     const msg = `Olá ${app.clientName.split(' ')[0]}! Passando para confirmar seu horário de *${app.service}* amanhã (${app.date}) às *${app.time}*. Tudo certo? 👊`;
                     const link = `https://wa.me/55${phoneClean}?text=${encodeURIComponent(msg)}`;
-                    container.innerHTML += `<div class="reminder-item" style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:10px;"><div class="reminder-info"><h4 style="color:white; margin:0;">${window.escapeHTML(app.time)} - ${window.escapeHTML(app.clientName)}</h4><p style="margin:0; color:var(--text-muted); font-size:0.8rem;">${window.escapeHTML(app.service)} com ${window.escapeHTML(app.pro)}</p></div><a href="${link}" target="_blank" class="btn-zap-mini" style="width:auto; padding:0 15px; text-decoration:none;"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
+                    container.innerHTML += `<div class="reminder-item"><div class="reminder-info"><h4 style="color:white;">${window.escapeHTML(app.time)} - ${window.escapeHTML(app.clientName)}</h4><p>${window.escapeHTML(app.service)} com ${window.escapeHTML(app.pro)}</p></div><a href="${link}" target="_blank" class="btn-send-zap"><i class="fab fa-whatsapp"></i> Confirmar</a></div>`;
                 });
             }
             document.getElementById('modalReminders').style.display = 'flex';
         };
 
+        // --- NEW COMMISSION REPORT LOGIC ---
         window.openCommissionModal = () => {
             document.getElementById('modalCommissions').style.display = 'flex';
             window.generateCommissionReport();
@@ -1153,6 +1165,7 @@
             const period = document.getElementById('filterPeriod').value;
             const now = new Date();
             
+            // Reusing filter logic (simplified)
             const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
             const isSameMonth = (d1, d2) => d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
             const isSameYear = (d1, d2) => d1.getFullYear() === d2.getFullYear();
@@ -1163,6 +1176,7 @@
                 return d >= start && d <= end;
             };
 
+            // Filter appointments by selected period
             const filteredApps = allAppointments.filter(app => {
                 if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
                 const d = new Date(app.timestamp);
@@ -1173,8 +1187,10 @@
                 return true;
             });
 
+            // Group by Barber
             const report = {};
             
+            // Initialize report with all barbers (even with 0 sales)
             allBarbers.forEach(b => {
                 report[b.name] = { count: 0, total: 0, commission: 0, baseRate: b.baseRate || 40, target: b.target || 0, targetRate: b.targetRate || 50 };
             });
@@ -1183,7 +1199,9 @@
                 let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
                 if(isNaN(price)) price = 0;
 
+                // Ensure barber exists in report (if name matches)
                 if(!report[app.pro]) {
+                     // Try to find rate from allBarbers
                      const barb = allBarbers.find(b => b.name === app.pro);
                      report[app.pro] = { 
                         count: 0, total: 0, commission: 0, 
@@ -1199,7 +1217,8 @@
 
             Object.keys(report).forEach(barberName => {
                 const data = report[barberName];
-                if(data.count > 0) {
+                if(data.count > 0) { // Only show active
+                    // THE NEW LOGIC: Check if Target Met
                     let appliedRate = data.baseRate;
                     let isBonus = false;
                     
@@ -1225,15 +1244,70 @@
             if(tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted)">Nenhum corte no período selecionado.</td></tr>';
         };
 
-        const confirmLogout = () => {
-            if(confirm("Deseja realmente sair do sistema?")) {
-                signOut(auth);
-            }
+        // --- STORY GENERATOR (HTML2CANVAS) ---
+        window.generateStoryImage = () => {
+            const dateStr = document.getElementById('dateFilter').value;
+            if(!dateStr) return window.showToast("Selecione uma data na agenda", "error");
+            
+            const [y, m, d] = dateStr.split('-');
+            const formattedDate = `${d}/${m}/${y}`;
+            
+            // Atualiza Texto
+            document.getElementById('story-date-text').innerText = `AGENDA ${d}/${m}`;
+
+            // Pega horários livres
+            const container = document.getElementById('story-content');
+            container.innerHTML = '';
+            
+            allBarbers.forEach(b => {
+                // Filtra ocupados
+                const busyTimes = allAppointments
+                    .filter(a => a.date === formattedDate && a.pro === b.name && a.status !== 'cancelado')
+                    .map(a => a.time);
+
+                // Gera HTML
+                let hoursHtml = '';
+                for(let i=9; i<=19; i++) {
+                    const t = (i<10?'0'+i:i) + ':00';
+                    if(!busyTimes.includes(t)) {
+                        hoursHtml += `<div class="story-hour-tag">${t}</div>`;
+                    }
+                }
+
+                if(hoursHtml) {
+                    container.innerHTML += `
+                        <div class="story-barber-col">
+                            <div class="story-barber-name">${b.name}</div>
+                            <div class="story-hours-list">${hoursHtml}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Gera Imagem
+            const element = document.getElementById("story-template");
+            // Traz para a tela temporariamente para renderizar
+            element.style.top = "0"; 
+            element.style.left = "0";
+            element.style.zIndex = "99999";
+
+            html2canvas(element).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `agenda-${formattedDate}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                
+                // Esconde de volta
+                element.style.top = "-9999px";
+                element.style.left = "-9999px";
+                window.showToast("Story gerado com sucesso!");
+            });
         };
 
-        document.getElementById('btnLogout').addEventListener('click', confirmLogout);
-        document.getElementById('btnLogoutMobile').addEventListener('click', confirmLogout);
+        document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
+        document.getElementById('btnLogoutMobile').addEventListener('click', () => signOut(auth));
 
+        // --- INIT DATA ---
         function initData() {
             onSnapshot(query(collection(db, "agendamentos"), orderBy("timestamp", "desc")), (snap) => {
                 allAppointments = [];
