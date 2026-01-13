@@ -169,23 +169,42 @@
         .check-group { display: flex; align-items: center; gap: 10px; color: var(--text-main); font-size: 0.9rem; margin-top: 10px; cursor: pointer; }
         .check-group input { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
 
-        /* TEMPLATE STORY INSTAGRAM - APRIMORADO */
+        /* TEMPLATE STORY INSTAGRAM - GRID COMPACTO */
         #story-template { 
             position: fixed; top: -9999px; left: -9999px; 
             width: 1080px; height: 1920px; 
             background: linear-gradient(180deg, #132021 0%, #1a2b2c 100%);
-            display: flex; flex-direction: column; align-items: center; padding: 100px;
+            display: flex; flex-direction: column; align-items: center; padding: 100px 50px;
             color: #ffffff; font-family: 'Italiana', serif; text-align: center;
         }
         .story-header-text { margin-bottom: 60px; width: 100%; border-bottom: 2px solid #8c9ca4; padding-bottom: 30px; }
         .story-logo-text { font-size: 70px; letter-spacing: 10px; font-weight: 700; margin-bottom: 10px; display: inline-block;}
         .story-date { font-family: 'Manrope', sans-serif; font-size: 45px; color: #8c9ca4; text-transform: uppercase; letter-spacing: 5px; }
         
-        .story-content-grid { width: 100%; display: grid; gap: 50px; }
-        .story-barber-card { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 40px; }
+        .story-content-grid { width: 100%; display: flex; flex-direction: column; gap: 50px; flex: 1; justify-content: center; }
+        
+        .story-barber-card { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 40px; width: 100%; }
         .story-barber-name { font-size: 50px; margin-bottom: 30px; color: #ffffff; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 15px; display: inline-block;}
-        .story-slots-flex { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
-        .story-hour-tag { background: #e0e6e7; color: #132021; padding: 15px 35px; border-radius: 12px; font-size: 35px; font-weight: 800; font-family: 'Manrope', sans-serif; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        /* GRID LADO A LADO PARA OS HORÁRIOS */
+        .story-hours-list { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); /* 4 colunas de horários */
+            gap: 20px; 
+            width: 100%;
+        }
+        
+        .story-hour-tag { 
+            background: #e0e6e7; 
+            color: #132021; 
+            padding: 15px 0; 
+            border-radius: 12px; 
+            font-size: 35px; 
+            font-weight: 800; 
+            font-family: 'Manrope', sans-serif; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+            text-align: center;
+        }
         
         .story-footer-text { margin-top: auto; font-size: 35px; color: #8c9ca4; font-family: 'Manrope', sans-serif; letter-spacing: 2px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px; width: 100%; }
 
@@ -216,11 +235,10 @@
             .login-box { padding: 30px; margin: 15px; width: 90%; }
             .crm-controls { flex-direction: column; gap: 10px; }
             .crm-search { width: 100%; }
-            /* CORREÇÃO DE LAYOUT MOBILE */
-            .page-header { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
-            .controls { width: 100%; justify-content: flex-start; gap: 10px; margin-top: 0; flex-wrap: wrap; }
-            .page-title h1 { font-size: 2rem; }
-            #dateFilter { width: 100% !important; margin-bottom: 10px; }
+            /* Ajuste de layout mobile para botões */
+            .controls { justify-content: flex-start; gap: 10px; margin-top: 15px; }
+            .page-header { display: block; }
+            .page-title { margin-bottom: 10px; }
         }
     </style>
 </head>
@@ -624,6 +642,7 @@
             window.toggleTimeInputs();
         };
 
+        // --- GERAÇÃO DE STORY COM GRID COMPACTO ---
         window.generateStoryImage = () => {
             const template = document.getElementById('story-template');
             const content = document.getElementById('story-content');
@@ -641,6 +660,7 @@
             
             content.innerHTML = '';
             
+            // Horários padrões
             const allHours = [];
             for(let h=9; h<=19; h++) {
                 allHours.push((h<10?'0':'') + h + ':00');
@@ -658,15 +678,15 @@
 
                 let slotsHTML = '';
                 if(freeHours.length > 0) {
-                    freeHours.slice(0, 8).forEach(h => {
+                    freeHours.forEach(h => {
                         slotsHTML += `<div class="story-hour-tag">${h}</div>`;
                     });
                 } else {
-                    slotsHTML = '<div class="story-hour-tag" style="background:#c0392b; color:white; width:100%;">LOTADO</div>';
+                    slotsHTML = '<div class="story-hour-tag" style="background:#c0392b; color:white; width:100%; grid-column:span 4;">LOTADO</div>';
                 }
 
                 content.innerHTML += `
-                    <div class="story-barber-col">
+                    <div class="story-barber-card">
                         <div class="story-barber-name">${barber.name}</div>
                         <div class="story-hours-list">
                             ${slotsHTML}
@@ -1151,157 +1171,6 @@
                 });
             }
             document.getElementById('modalReminders').style.display = 'flex';
-        };
-
-        // --- NEW COMMISSION REPORT LOGIC ---
-        window.openCommissionModal = () => {
-            document.getElementById('modalCommissions').style.display = 'flex';
-            window.generateCommissionReport();
-        };
-
-        window.generateCommissionReport = () => {
-            const tbody = document.getElementById('tableCommissions');
-            tbody.innerHTML = '';
-            const period = document.getElementById('filterPeriod').value;
-            const now = new Date();
-            
-            // Reusing filter logic (simplified)
-            const isSameDay = (d1, d2) => d1.toDateString() === d2.toDateString();
-            const isSameMonth = (d1, d2) => d1.getMonth() === d2.getMonth() && d1.getFullYear() === d2.getFullYear();
-            const isSameYear = (d1, d2) => d1.getFullYear() === d2.getFullYear();
-            const isSameWeek = (d) => {
-                const today = new Date();
-                const start = new Date(today); start.setDate(today.getDate() - today.getDay());
-                const end = new Date(today); end.setDate(today.getDate() + (6 - today.getDay()));
-                return d >= start && d <= end;
-            };
-
-            // Filter appointments by selected period
-            const filteredApps = allAppointments.filter(app => {
-                if (app.status !== 'confirmado' || app.service === 'BLOQUEIO') return false;
-                const d = new Date(app.timestamp);
-                if(period === 'today') return isSameDay(d, now);
-                if(period === 'week') return isSameWeek(d);
-                if(period === 'month') return isSameMonth(d, now);
-                if(period === 'year') return isSameYear(d, now);
-                return true;
-            });
-
-            // Group by Barber
-            const report = {};
-            
-            // Initialize report with all barbers (even with 0 sales)
-            allBarbers.forEach(b => {
-                report[b.name] = { count: 0, total: 0, commission: 0, baseRate: b.baseRate || 40, target: b.target || 0, targetRate: b.targetRate || 50 };
-            });
-
-            filteredApps.forEach(app => {
-                let price = parseFloat((app.price||"0").replace(/[^0-9,.]/g, '').replace(',', '.'));
-                if(isNaN(price)) price = 0;
-
-                // Ensure barber exists in report (if name matches)
-                if(!report[app.pro]) {
-                     // Try to find rate from allBarbers
-                     const barb = allBarbers.find(b => b.name === app.pro);
-                     report[app.pro] = { 
-                        count: 0, total: 0, commission: 0, 
-                        baseRate: barb ? (barb.baseRate || 40) : 40,
-                        target: barb ? (barb.target || 0) : 0,
-                        targetRate: barb ? (barb.targetRate || 50) : 50
-                     };
-                }
-
-                report[app.pro].count++;
-                report[app.pro].total += price;
-            });
-
-            Object.keys(report).forEach(barberName => {
-                const data = report[barberName];
-                if(data.count > 0) { // Only show active
-                    // THE NEW LOGIC: Check if Target Met
-                    let appliedRate = data.baseRate;
-                    let isBonus = false;
-                    
-                    if (data.target > 0 && data.total >= data.target) {
-                        appliedRate = data.targetRate;
-                        isBonus = true;
-                    }
-
-                    const commissionValue = (data.total * appliedRate) / 100;
-
-                    tbody.innerHTML += `
-                        <tr>
-                            <td><strong>${barberName}</strong> ${isBonus ? '<i class="fas fa-trophy" style="color:gold" title="Meta Batida!"></i>' : ''}</td>
-                            <td>R$ ${data.total.toFixed(2)}</td>
-                            <td style="color:var(--text-muted)">R$ ${data.target.toFixed(2)}</td>
-                            <td><span class="badge" style="${isBonus ? 'background:rgba(241, 196, 15, 0.2); color:#f1c40f' : 'background:rgba(255,255,255,0.1)'}">${appliedRate}%</span></td>
-                            <td style="color:var(--purple); font-weight:700">R$ ${commissionValue.toFixed(2)}</td>
-                        </tr>
-                    `;
-                }
-            });
-
-            if(tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted)">Nenhum corte no período selecionado.</td></tr>';
-        };
-
-        // --- STORY GENERATOR (HTML2CANVAS) ---
-        window.generateStoryImage = () => {
-            const dateStr = document.getElementById('dateFilter').value;
-            if(!dateStr) return window.showToast("Selecione uma data na agenda", "error");
-            
-            const [y, m, d] = dateStr.split('-');
-            const formattedDate = `${d}/${m}/${y}`;
-            
-            // Atualiza Texto
-            document.getElementById('story-date-text').innerText = `AGENDA ${d}/${m}`;
-
-            // Pega horários livres
-            const container = document.getElementById('story-content');
-            container.innerHTML = '';
-            
-            allBarbers.forEach(b => {
-                // Filtra ocupados
-                const busyTimes = allAppointments
-                    .filter(a => a.date === formattedDate && a.pro === b.name && a.status !== 'cancelado')
-                    .map(a => a.time);
-
-                // Gera HTML
-                let hoursHtml = '';
-                for(let i=9; i<=19; i++) {
-                    const t = (i<10?'0'+i:i) + ':00';
-                    if(!busyTimes.includes(t)) {
-                        hoursHtml += `<div class="story-hour-tag">${t}</div>`;
-                    }
-                }
-
-                if(hoursHtml) {
-                    container.innerHTML += `
-                        <div class="story-barber-col">
-                            <div class="story-barber-name">${b.name}</div>
-                            <div class="story-hours-list">${hoursHtml}</div>
-                        </div>
-                    `;
-                }
-            });
-
-            // Gera Imagem
-            const element = document.getElementById("story-template");
-            // Traz para a tela temporariamente para renderizar
-            element.style.top = "0"; 
-            element.style.left = "0";
-            element.style.zIndex = "99999";
-
-            html2canvas(element).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `agenda-${formattedDate}.png`;
-                link.href = canvas.toDataURL();
-                link.click();
-                
-                // Esconde de volta
-                element.style.top = "-9999px";
-                element.style.left = "-9999px";
-                window.showToast("Story gerado com sucesso!");
-            });
         };
 
         document.getElementById('btnLogout').addEventListener('click', () => signOut(auth));
